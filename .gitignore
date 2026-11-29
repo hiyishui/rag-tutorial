@@ -1,0 +1,31 @@
+# 密钥
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+
+# 模型与大文件
+models/
+*.bin
+*.safetensors
+*.gguf
+
+# 运行产物
+.cache/
+*.log
+
+# 系统文件
+.DS_Store
+
+# 向量库与本地索引（运行时生成）
+*.db/
+
+# 综合项目的原始页面缓存（由下载脚本生成，见 data/README.md）
+data/project/raw/

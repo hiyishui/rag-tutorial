@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>RAG 从入门到进阶</title>
+  <meta name="description" content="从手写一个最小 RAG 起步，到亲手做出能引用法条、可评估、可持续优化的劳动法问答助手">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/themes/vue.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+  <style>
+    .markdown-section table { display: table; width: auto; max-width: 100%; }
+    .markdown-section .mermaid { text-align: center; margin: 1.5em 0; }
+    .markdown-section .mermaid svg { max-width: 100%; height: auto; }
+    .markdown-section .katex-display { overflow-x: auto; overflow-y: hidden; padding: .2em 0; }
+    .markdown-section sup.fn-ref a { cursor: pointer; text-decoration: none; }
+    .markdown-section .fn-def { font-weight: 600; margin-right: .35em; }
+  </style>
+</head>
+<body>
+  <div id="app">加载中……</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@12.4.0/dist/mermaid.min.js"></script>
+  <script>
+    (function () {
+      // 代码块和行内代码里的内容保持原样
+      var CODE = /(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`)/g;
+      var formulas = [];
+
+      function mapOutsideCode(text, fn) {
+        return text.split(CODE).map(function (part, i) {
+          return i % 2 === 1 ? part : fn(part);
+        }).join('');
+      }
+
+      // 公式先换成占位符，避免 _、* 等字符被 Markdown 解析器改写
+      function protectMath(text) {
+        text = text.replace(/\$\$([\s\S]+?)\$\$/g, function (_, tex) {
+          formulas.push({ tex: tex, display: true });
+          return 'KATEXFORMULA' + (formulas.length - 1) + 'END';
+        });
+        return text.replace(/(^|[^\\$])\$(?=\S)([^$\n]*?\S)\$(?!\d)/g, function (_, pre, tex) {
+          formulas.push({ tex: tex, display: false });
+          return pre + 'KATEXFORMULA' + (formulas.length - 1) + 'END';
+        });
+      }
+
+      // GitHub 风格脚注：[^1] 为引用，行首的 [^1]: 为脚注内容
+      function convertFootnotes(text) {
+        text = text.replace(/^\[\^([^\]\s]+)\]:[ \t]*/gm, function (_, id) {
+          return '- <span class="fn-def" id="fn-' + id + '">[' + id + ']</span> ';
+        });
+        return text.replace(/\[\^([^\]\s]+)\]/g, function (_, id) {
+          return '<sup class="fn-ref"><a data-fn="' + id + '">[' + id + ']</a></sup>';
+        });
+      }
+
+      function escapeHtml(text) {
+        return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function plugin(hook) {
+        hook.beforeEach(function (content) {
+          formulas = [];
+          return mapOutsideCode(content, function (text) {
+            return convertFootnotes(protectMath(text));
+          });
+        });
+
+        hook.afterEach(function (html, next) {
+          next(html.replace(/KATEXFORMULA(\d+)END/g, function (token, index) {
+            var formula = formulas[Number(index)];
+            if (!formula) return token;
+            return katex.renderToString(formula.tex, { displayMode: formula.display, throwOnError: false });
+          }));
+        });
+
+        hook.doneEach(function () {
+          var nodes = document.querySelectorAll('.markdown-section .mermaid:not([data-processed])');
+          if (nodes.length) mermaid.run({ nodes: nodes });
+        });
+
+        // docsify 用 hash 做路由，脚注跳转改为滚动到目标位置
+        hook.mounted(function () {
+          document.addEventListener('click', function (event) {
+            var link = event.target.closest && event.target.closest('a[data-fn]');
+            if (!link) return;
+            event.preventDefault();
+            var target = document.getElementById('fn-' + link.getAttribute('data-fn'));
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        });
+      }
+
+      mermaid.initialize({ startOnLoad: false });
+
+      window.$docsify = {
+        name: 'RAG 从入门到进阶',
+        repo: '',
+        loadSidebar: true,
+        alias: { '/.*/_sidebar.md': '/_sidebar.md' },
+        subMaxLevel: 3,
+        auto2top: true,
+        search: { paths: 'auto', placeholder: '搜索', noData: '没有找到结果', depth: 6 },
+        pagination: { previousText: '上一节', nextText: '下一节', crossChapter: true, crossChapterText: true },
+        copyCode: { buttonText: '复制', errorText: '复制失败', successText: '已复制' },
+        markdown: {
+          renderer: {
+            code: function (code, lang) {
+              if (lang === 'mermaid') return '<div class="mermaid">' + escapeHtml(code) + '</div>';
+              return this.origin.code.apply(this, arguments);
+            }
+          }
+        },
+        plugins: [plugin]
+      };
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/docsify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/plugins/search.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/plugins/zoom-image.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify-pagination@2.10.1/dist/docsify-pagination.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify-copy-code@3.0.2/dist/docsify-copy-code.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-bash.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-python.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-json.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-yaml.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-toml.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-typescript.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-sql.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-docker.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-go.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-rust.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-diff.min.js"></script>
+</body>
+</html>
