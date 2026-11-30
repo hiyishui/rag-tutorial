@@ -17,8 +17,9 @@ milvus_hybrid = import_module("09_milvus_hybrid")
 fusion = milvus_hybrid.fusion
 embeddings = import_module("08_langchain_milvus").embeddings  # 第三章第三节的 OpenAIEmbeddings
 
-if __name__ == "__main__":
-    chunks, items, gold = fusion.dist.load_corpus()
+
+def build_vector_store(chunks):
+    """建一个同时有稠密向量和 BM25 两路的 LangChain 向量库（每次重建集合）。"""
     vector_store = Milvus.from_documents(
         chunks,
         embeddings,
@@ -33,6 +34,12 @@ if __name__ == "__main__":
         connection_args={"uri": str(milvus_hybrid.DB)},
         drop_old=True,
     )
+    return vector_store
+
+
+if __name__ == "__main__":
+    chunks, items, gold = fusion.dist.load_corpus()
+    vector_store = build_vector_store(chunks)
     for question in ["周末加班没有调休，加班费怎么算？", "第七十九条讲的是什么？"]:
         docs = vector_store.similarity_search(question, k=3, fetch_k=fusion.TOP_N, reranker=milvus_hybrid.RRF)
         print(f"问题：{question}")

@@ -66,7 +66,7 @@
 **第四章 检索优化**
 
 - [x] [第一节 混合检索：BM25 与向量检索互补](./docs/chapter4/09_hybrid_search.md)（方法型 · 检索）
-- [ ] 第二节 重排序：两阶段检索 · `docs/chapter4/10_reranking.md`（方法型 · 检索）
+- [x] [第二节 重排序：两阶段检索](./docs/chapter4/10_reranking.md)（方法型 · 检索）
 - [ ] 第三节 查询改写与扩展 · `docs/chapter4/11_query_rewriting.md`（方法型 · 查询理解）
 - [ ] 第四节 查询构建与路由：元数据过滤、条号直达与 Text2SQL · `docs/chapter4/12_query_construction.md`（方法型 · 检索）
 - [ ] 第五节 高级索引：父子块、上下文增强与多表示索引 · `docs/chapter4/13_advanced_indexing.md`（方法型 · 索引增强）
@@ -186,7 +186,7 @@ cp .env.example .env          # 改用云端服务时，再修改 .env 中的地
 - Ollama 按显存大小决定默认上下文长度，显存不足 24 GiB 时只有 4k token。提示词超出后会被截到一半左右，而且不报错。调大和检查的方法见[第一章第二节](./docs/chapter1/02_minimal_rag.md)的“把上下文窗口调大”。
 - 第三章第一节另用一个 46 MB 的嵌入模型 all-minilm 作对照（`ollama pull all-minilm`），只在这一节用到，不需要时可以用 `ollama rm all-minilm` 删除。
 - 第二章第一节的 OCR 模型直接打包在 `rapidocr` 安装包里，`uv sync` 时一起安装；该节的示例脚本第一次运行时要访问 www.gov.cn 下载一个网页。
-- 重排模型 `BAAI/bge-reranker-v2-m3`（约 2.3 GB）在第四章第二节从 ModelScope 下载。国内网络通常访问不了 huggingface.co，hf-mirror.com 下载大文件也很慢。
+- 重排模型 `BAAI/bge-reranker-v2-m3`（约 2.3 GB）在第四章第二节从 ModelScope 下载。下载速度因网络而异：规划时 ModelScope 很快、hf-mirror.com 很慢；写第四章第二节时正好相反。两处的模型文件完全相同（SHA256 一致），一处慢时可以换另一处，方法见第四章第二节第四部分。
 - 综合项目有自己独立的依赖，运行方法见 `code/project/README.md`（第八章第一节创建）。
 
 关键依赖版本：写到对应小节时用 `uv add --bounds exact` 固定。规划阶段已安装并用小实验跑通的版本是：`openai==3.60.0`、`numpy==2.5.5`、`langchain==1.5.2`、`langchain-core==1.8.5`、`langchain-text-splitters==1.2.0`、`langchain-ollama==1.2.0`、`langchain-openai==1.8.5`、`langchain-milvus==0.4.0`、`pymilvus==3.0.3`、`milvus-lite==3.2.2`、`jieba==0.42.1`、`sentence-transformers==6.3.0`。`langgraph`、`bm25s`、`ragas` 等其余依赖到对应小节再验证。
@@ -237,6 +237,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 第三章第二节：另加 `faiss-cpu==1.16.0`；10 万、50 万规模的实验用程序生成的 1024 维向量（固定随机种子）；建索引用 14 个线程，查询限定 1 个线程逐条计时；HNSW 多线程建图，每次运行的召回率会有零点零几的差别
 - 第三章第三节：另加 `pymilvus==3.0.3`、`milvus-lite==3.2.2`、`langchain-milvus==0.4.0`（`grpcio==1.85.4`、`pyarrow==26.0.1`、`pandas==3.1.1` 等作为依赖安装）；Milvus Lite 3.x 是纯 Python 实现，示例数据库在 `data/C3/laws.db`（运行时生成，不提交）
 - 第四章第一节：另加 `jieba==0.42.1`（Milvus Lite 的中文分词也用它）；Milvus Lite 3.2.2 返回的 BM25 分数带负号；手写 BM25 与 Milvus 的结果在 24 个问题上逐题核对一致
+- 第四章第二节：另加 `sentence-transformers==6.3.0`、`modelscope==1.40.3`（`torch==2.15.0`、`transformers==5.24.1` 等作为依赖安装）；重排模型 `BAAI/bge-reranker-v2-m3`（模型文件 2,271,071,852 字节，SHA256 `d9e3e081…5286`），在 Apple 芯片的 GPU（MPS）上运行；大模型重排用 `qwen3:8b`，关闭思考模式
 
 ## 参考资料
 
