@@ -47,7 +47,7 @@
 **第一章 初识 RAG**
 
 - [x] [第一节 RAG 是什么：让模型先查资料再回答](./docs/chapter1/01_what_is_rag.md)（概念型 · —）
-- [ ] 第二节 环境准备与手写最小 RAG · `docs/chapter1/02_minimal_rag.md`（上手型 · 全部模块的雏形）
+- [x] [第二节 环境准备与手写最小 RAG](./docs/chapter1/02_minimal_rag.md)（上手型 · 全部模块的雏形）
 - [ ] 第三节 用 LangChain 搭建 RAG：两步式与智能体式 · `docs/chapter1/03_langchain_rag.md`（上手型 · 应用）
 
 **第二章 数据准备**
@@ -183,7 +183,7 @@ uv sync
 cp .env.example .env          # 改用云端服务时，再修改 .env 中的地址、密钥和模型名
 ```
 
-- Ollama 按显存大小决定默认上下文长度，显存不足 24 GiB 时只有 4k token，放不下多段检索结果。第一章第二节会带你把它调大，并验证确实生效。
+- Ollama 按显存大小决定默认上下文长度，显存不足 24 GiB 时只有 4k token。提示词超出后会被截到一半左右，而且不报错。调大和检查的方法见[第一章第二节](./docs/chapter1/02_minimal_rag.md)的“把上下文窗口调大”。
 - 重排模型 `BAAI/bge-reranker-v2-m3`（约 2.3 GB）在第四章第二节从 ModelScope 下载。国内网络通常访问不了 huggingface.co，hf-mirror.com 下载大文件也很慢。
 - 综合项目有自己独立的依赖，运行方法见 `code/project/README.md`（第八章第一节创建）。
 
@@ -227,6 +227,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 模型服务：Ollama 0.40.18；`qwen3:8b`（Q4_K_M，默认 Modelfile）、`bge-m3`
 - 关键依赖：见“环境准备”中的版本列表
 - 第一章第一节：`openai==3.60.0`、`python-dotenv==1.2.4`；`MODEL_NAME=qwen3:8b`，`REASONING_EFFORT=none`
+- 第一章第二节：另加 `numpy==2.5.5`；在 Ollama 默认上下文窗口（4096）和 `OLLAMA_CONTEXT_LENGTH=16384` 两种设置下都运行过环境检查，Modelfile 方式（`num_ctx 16384`）也验证过
 
 ## 参考资料
 

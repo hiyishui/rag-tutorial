@@ -2,7 +2,7 @@
 - [首页](/)
 - 第一章 初识 RAG
   - [第一节 RAG 是什么：让模型先查资料再回答](chapter1/01_what_is_rag.md)
-  - 第二节 环境准备与手写最小 RAG
+  - [第二节 环境准备与手写最小 RAG](chapter1/02_minimal_rag.md)
   - 第三节 用 LangChain 搭建 RAG：两步式与智能体式
 - 第二章 数据准备
   - 第一节 文档加载与解析
