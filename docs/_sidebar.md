@@ -16,7 +16,7 @@
   - [第二节 重排序：两阶段检索](chapter4/10_reranking.md)
   - [第三节 查询改写与扩展](chapter4/11_query_rewriting.md)
   - [第四节 查询构建与路由：元数据过滤、条号直达与 Text2SQL](chapter4/12_query_construction.md)
-  - 第五节 高级索引：父子块、上下文增强与多表示索引
+  - [第五节 高级索引：父子块、上下文增强与多表示索引](chapter4/13_advanced_indexing.md)
 - 第五章 生成与对话
   - 第一节 生成：上下文组织、引用溯源与拒答
   - 第二节 多轮对话 RAG

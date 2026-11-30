@@ -69,7 +69,7 @@
 - [x] [第二节 重排序：两阶段检索](./docs/chapter4/10_reranking.md)（方法型 · 检索）
 - [x] [第三节 查询改写与扩展](./docs/chapter4/11_query_rewriting.md)（方法型 · 查询理解）
 - [x] [第四节 查询构建与路由：元数据过滤、条号直达与 Text2SQL](./docs/chapter4/12_query_construction.md)（方法型 · 检索）
-- [ ] 第五节 高级索引：父子块、上下文增强与多表示索引 · `docs/chapter4/13_advanced_indexing.md`（方法型 · 索引增强）
+- [x] [第五节 高级索引：父子块、上下文增强与多表示索引](./docs/chapter4/13_advanced_indexing.md)（方法型 · 索引增强）
 
 **第五章 生成与对话**
 
@@ -240,6 +240,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 第四章第二节：另加 `sentence-transformers==6.3.0`、`modelscope==1.40.3`（`torch==2.15.0`、`transformers==5.24.1` 等作为依赖安装）；重排模型 `BAAI/bge-reranker-v2-m3`（模型文件 2,271,071,852 字节，SHA256 `d9e3e081…5286`），在 Apple 芯片的 GPU（MPS）上运行；大模型重排用 `qwen3:8b`，关闭思考模式
 - 第四章第三节：不新增依赖；改写、多查询、HyDE、问题分解都用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考模式），本机多次运行生成的内容一致
 - 第四章第四节：不新增依赖；Text2SQL 用 Python 自带的 `sqlite3`（SQLite 3.53.1）；结构化输出用 Ollama OpenAI 兼容接口的 `response_format`（JSON Schema）；Milvus Lite 3.2.2 不支持过滤模板（`filter_params`），过滤条件直接写值
+- 第四章第五节：不新增依赖；`data/C4/article_questions.json` 由 `qwen3:8b` 生成（141 次调用，本机 159 秒），重新生成的内容可能不同
 
 ## 参考资料
 
