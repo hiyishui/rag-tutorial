@@ -58,7 +58,7 @@
 **第三章 向量化与索引**
 
 - [x] [第一节 向量嵌入](./docs/chapter3/06_embeddings.md)（概念型 · 索引构建）
-- [ ] 第二节 向量检索与 ANN 索引 · `docs/chapter3/07_ann_index.md`（概念型 · 索引构建）
+- [x] [第二节 向量检索与 ANN 索引](./docs/chapter3/07_ann_index.md)（概念型 · 索引构建）
 - [ ] 第三节 Milvus 向量数据库上手 · `docs/chapter3/08_milvus.md`（上手型 · 索引构建）
 
 ### 第二部分 进阶：把 RAG 做准、做可信
@@ -234,6 +234,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 第二章第一节：另加 `beautifulsoup4==4.15.0`、`trafilatura==2.4.0`、`pypdf==7.2.0`、`pypdfium2==5.15.2`、`rapidocr==3.10.0`、`onnxruntime==1.32.0`、`python-docx==1.2.0`（`pillow==13.0.0`、`opencv-python-headless==5.1.0.95` 等作为依赖安装）；OCR 只用 CPU；示例网页于 2026-11-30 下载，清空 `data/C2/cache/` 后按文档顺序完整运行过一遍
 - 第二章第二节：另加 `langchain-text-splitters==1.2.0`；嵌入截断的实验在 Ollama 0.40.18 默认设置下进行（bge-m3 实际每次最多处理 2048 个 token），换用其他版本或设置时，截断位置可能不同
 - 第三章第一节：没有新增 Python 依赖；对照模型 `all-minilm:latest`（46 MB，384 维）；耗时数据来自本机，每次运行略有不同
+- 第三章第二节：另加 `faiss-cpu==1.16.0`；10 万、50 万规模的实验用程序生成的 1024 维向量（固定随机种子）；建索引用 14 个线程，查询限定 1 个线程逐条计时；HNSW 多线程建图，每次运行的召回率会有零点零几的差别
 
 ## 参考资料
 

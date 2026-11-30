@@ -9,7 +9,7 @@
   - [第二节 文本分块](chapter2/05_text_chunking.md)
 - 第三章 向量化与索引
   - [第一节 向量嵌入](chapter3/06_embeddings.md)
-  - 第二节 向量检索与 ANN 索引
+  - [第二节 向量检索与 ANN 索引](chapter3/07_ann_index.md)
   - 第三节 Milvus 向量数据库上手
 - 第四章 检索优化
   - 第一节 混合检索：BM25 与向量检索互补
