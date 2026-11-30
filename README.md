@@ -52,7 +52,7 @@
 
 **第二章 数据准备**
 
-- [ ] 第一节 文档加载与解析 · `docs/chapter2/04_document_parsing.md`（方法型 · 数据准备）
+- [x] [第一节 文档加载与解析](./docs/chapter2/04_document_parsing.md)（方法型 · 数据准备）
 - [ ] 第二节 文本分块 · `docs/chapter2/05_text_chunking.md`（方法型 · 数据准备）
 
 **第三章 向量化与索引**
@@ -184,6 +184,7 @@ cp .env.example .env          # 改用云端服务时，再修改 .env 中的地
 ```
 
 - Ollama 按显存大小决定默认上下文长度，显存不足 24 GiB 时只有 4k token。提示词超出后会被截到一半左右，而且不报错。调大和检查的方法见[第一章第二节](./docs/chapter1/02_minimal_rag.md)的“把上下文窗口调大”。
+- 第二章第一节的 OCR 模型直接打包在 `rapidocr` 安装包里，`uv sync` 时一起安装；该节的示例脚本第一次运行时要访问 www.gov.cn 下载一个网页。
 - 重排模型 `BAAI/bge-reranker-v2-m3`（约 2.3 GB）在第四章第二节从 ModelScope 下载。国内网络通常访问不了 huggingface.co，hf-mirror.com 下载大文件也很慢。
 - 综合项目有自己独立的依赖，运行方法见 `code/project/README.md`（第八章第一节创建）。
 
@@ -229,6 +230,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 第一章第一节：`openai==3.60.0`、`python-dotenv==1.2.4`；`MODEL_NAME=qwen3:8b`，`REASONING_EFFORT=none`
 - 第一章第二节：另加 `numpy==2.5.5`；在 Ollama 默认上下文窗口（4096）和 `OLLAMA_CONTEXT_LENGTH=16384` 两种设置下都运行过环境检查，Modelfile 方式（`num_ctx 16384`）也验证过
 - 第一章第三节：另加 `langchain==1.5.2`、`langchain-core==1.8.5`、`langchain-openai==1.8.5`（`langgraph==1.2.24` 作为依赖安装）；智能体示例在思考模式关闭（`REASONING_EFFORT=none`）和打开（留空）两种设置下都运行过
+- 第二章第一节：另加 `beautifulsoup4==4.15.0`、`trafilatura==2.4.0`、`pypdf==7.2.0`、`pypdfium2==5.15.2`、`rapidocr==3.10.0`、`onnxruntime==1.32.0`、`python-docx==1.2.0`（`pillow==13.0.0`、`opencv-python-headless==5.1.0.95` 等作为依赖安装）；OCR 只用 CPU；示例网页于 2026-11-30 下载，清空 `data/C2/cache/` 后按文档顺序完整运行过一遍
 
 ## 参考资料
 

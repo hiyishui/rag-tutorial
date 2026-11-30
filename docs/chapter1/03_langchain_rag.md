@@ -297,7 +297,7 @@ LangChain 1.x 删改了大量旧接口，网上的旧教程是最大的“坑”
 | `ModuleNotFoundError: No module named 'langchain_community'` | 本课没有安装这个包；它已于 2026 年 5 月宣布停止维护，仓库在 6 月归档[^5] | 改用对应的独立集成包，例如 `langchain-openai` |
 | `openai.BadRequestError: Error code: 400 - invalid input type` | `OpenAIEmbeddings` 默认发送 token 编号，Ollama 的嵌入接口不接受 | 加上 `check_embedding_ctx_length=False`，见 3.1 |
 
-模型和服务相关的报错，比如连接不上、模型没下载、上下文被截断，和上一节相同，见[上一节](./02_minimal_rag.md)第四部分“常见报错与排查”。
+模型和服务相关的报错，比如连接不上、模型没下载、上下文被截断，和上一节相同，见[上一节](../chapter1/02_minimal_rag.md)第四部分“常见报错与排查”。
 
 ## 练习
 

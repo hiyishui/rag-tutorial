@@ -5,7 +5,7 @@
   - [第二节 环境准备与手写最小 RAG](chapter1/02_minimal_rag.md)
   - [第三节 用 LangChain 搭建 RAG：两步式与智能体式](chapter1/03_langchain_rag.md)
 - 第二章 数据准备
-  - 第一节 文档加载与解析
+  - [第一节 文档加载与解析](chapter2/04_document_parsing.md)
   - 第二节 文本分块
 - 第三章 向量化与索引
   - 第一节 向量嵌入
