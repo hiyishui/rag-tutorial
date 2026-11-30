@@ -65,7 +65,7 @@
 
 **第四章 检索优化**
 
-- [ ] 第一节 混合检索：BM25 与向量检索互补 · `docs/chapter4/09_hybrid_search.md`（方法型 · 检索）
+- [x] [第一节 混合检索：BM25 与向量检索互补](./docs/chapter4/09_hybrid_search.md)（方法型 · 检索）
 - [ ] 第二节 重排序：两阶段检索 · `docs/chapter4/10_reranking.md`（方法型 · 检索）
 - [ ] 第三节 查询改写与扩展 · `docs/chapter4/11_query_rewriting.md`（方法型 · 查询理解）
 - [ ] 第四节 查询构建与路由：元数据过滤、条号直达与 Text2SQL · `docs/chapter4/12_query_construction.md`（方法型 · 检索）
@@ -236,6 +236,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 第三章第一节：没有新增 Python 依赖；对照模型 `all-minilm:latest`（46 MB，384 维）；耗时数据来自本机，每次运行略有不同
 - 第三章第二节：另加 `faiss-cpu==1.16.0`；10 万、50 万规模的实验用程序生成的 1024 维向量（固定随机种子）；建索引用 14 个线程，查询限定 1 个线程逐条计时；HNSW 多线程建图，每次运行的召回率会有零点零几的差别
 - 第三章第三节：另加 `pymilvus==3.0.3`、`milvus-lite==3.2.2`、`langchain-milvus==0.4.0`（`grpcio==1.85.4`、`pyarrow==26.0.1`、`pandas==3.1.1` 等作为依赖安装）；Milvus Lite 3.x 是纯 Python 实现，示例数据库在 `data/C3/laws.db`（运行时生成，不提交）
+- 第四章第一节：另加 `jieba==0.42.1`（Milvus Lite 的中文分词也用它）；Milvus Lite 3.2.2 返回的 BM25 分数带负号；手写 BM25 与 Milvus 的结果在 24 个问题上逐题核对一致
 
 ## 参考资料
 

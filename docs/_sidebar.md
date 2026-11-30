@@ -12,7 +12,7 @@
   - [第二节 向量检索与 ANN 索引](chapter3/07_ann_index.md)
   - [第三节 Milvus 向量数据库上手](chapter3/08_milvus.md)
 - 第四章 检索优化
-  - 第一节 混合检索：BM25 与向量检索互补
+  - [第一节 混合检索：BM25 与向量检索互补](chapter4/09_hybrid_search.md)
   - 第二节 重排序：两阶段检索
   - 第三节 查询改写与扩展
   - 第四节 查询构建与路由：元数据过滤、条号直达与 Text2SQL
