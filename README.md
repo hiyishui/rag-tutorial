@@ -67,7 +67,7 @@
 
 - [x] [第一节 混合检索：BM25 与向量检索互补](./docs/chapter4/09_hybrid_search.md)（方法型 · 检索）
 - [x] [第二节 重排序：两阶段检索](./docs/chapter4/10_reranking.md)（方法型 · 检索）
-- [ ] 第三节 查询改写与扩展 · `docs/chapter4/11_query_rewriting.md`（方法型 · 查询理解）
+- [x] [第三节 查询改写与扩展](./docs/chapter4/11_query_rewriting.md)（方法型 · 查询理解）
 - [ ] 第四节 查询构建与路由：元数据过滤、条号直达与 Text2SQL · `docs/chapter4/12_query_construction.md`（方法型 · 检索）
 - [ ] 第五节 高级索引：父子块、上下文增强与多表示索引 · `docs/chapter4/13_advanced_indexing.md`（方法型 · 索引增强）
 
@@ -238,6 +238,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 第三章第三节：另加 `pymilvus==3.0.3`、`milvus-lite==3.2.2`、`langchain-milvus==0.4.0`（`grpcio==1.85.4`、`pyarrow==26.0.1`、`pandas==3.1.1` 等作为依赖安装）；Milvus Lite 3.x 是纯 Python 实现，示例数据库在 `data/C3/laws.db`（运行时生成，不提交）
 - 第四章第一节：另加 `jieba==0.42.1`（Milvus Lite 的中文分词也用它）；Milvus Lite 3.2.2 返回的 BM25 分数带负号；手写 BM25 与 Milvus 的结果在 24 个问题上逐题核对一致
 - 第四章第二节：另加 `sentence-transformers==6.3.0`、`modelscope==1.40.3`（`torch==2.15.0`、`transformers==5.24.1` 等作为依赖安装）；重排模型 `BAAI/bge-reranker-v2-m3`（模型文件 2,271,071,852 字节，SHA256 `d9e3e081…5286`），在 Apple 芯片的 GPU（MPS）上运行；大模型重排用 `qwen3:8b`，关闭思考模式
+- 第四章第三节：不新增依赖；改写、多查询、HyDE、问题分解都用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考模式），本机多次运行生成的内容一致
 
 ## 参考资料
 
