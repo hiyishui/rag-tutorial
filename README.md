@@ -73,7 +73,7 @@
 
 **第五章 生成与对话**
 
-- [ ] 第一节 生成：上下文组织、引用溯源与拒答 · `docs/chapter5/14_generation.md`（方法型 · 生成）
+- [x] [第一节 生成：上下文组织、引用溯源与拒答](./docs/chapter5/14_generation.md)（方法型 · 生成）
 - [ ] 第二节 多轮对话 RAG · `docs/chapter5/15_conversational_rag.md`（方法型 · 应用）
 
 **第六章 评估**
@@ -241,6 +241,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 第四章第三节：不新增依赖；改写、多查询、HyDE、问题分解都用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考模式），本机多次运行生成的内容一致
 - 第四章第四节：不新增依赖；Text2SQL 用 Python 自带的 `sqlite3`（SQLite 3.53.1）；结构化输出用 Ollama OpenAI 兼容接口的 `response_format`（JSON Schema）；Milvus Lite 3.2.2 不支持过滤模板（`filter_params`），过滤条件直接写值
 - 第四章第五节：不新增依赖；`data/C4/article_questions.json` 由 `qwen3:8b` 生成（141 次调用，本机 159 秒），重新生成的内容可能不同
+- 第五章第一节：不新增依赖；代码在 `code/C5/`，复用第四章的检索代码；生成用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考模式），流式输出用 OpenAI 客户端的 `stream=True` 和 LangChain 的 `stream`
 
 ## 参考资料
 
