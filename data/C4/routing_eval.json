@@ -1,0 +1,18 @@
+[
+  {"question": "年休假条例第3条是怎么规定的？", "route": "article", "law": "职工带薪年休假条例", "article": "第三条"},
+  {"question": "超龄劳动者规定第二十条讲了什么？", "route": "article", "law": "超龄劳动者基本权益保障暂行规定", "article": "第二十条"},
+  {"question": "第九条讲的是什么？", "route": "article", "law": null, "article": "第九条"},
+  {"question": "一共有几部行政法规？", "route": "meta", "sql": "SELECT COUNT(*) FROM laws WHERE level = '行政法规'"},
+  {"question": "哪些法规是 2025 年以后公布的？", "route": "meta", "sql": "SELECT name FROM laws WHERE published >= '2025-01-01'"},
+  {"question": "施行最早的法律是哪一部？", "route": "meta", "sql": "SELECT name FROM laws WHERE level = '法律' ORDER BY effective LIMIT 1"},
+  {"question": "有哪些司法解释？", "route": "meta", "sql": "SELECT name FROM laws WHERE level = '司法解释'"},
+  {"question": "修改过的法律有几部？", "route": "meta", "sql": "SELECT COUNT(*) FROM laws WHERE level = '法律' AND amended IS NOT NULL"},
+  {"question": "劳动合同法是哪天施行的？", "route": "meta", "sql": "SELECT effective FROM laws WHERE name = '中华人民共和国劳动合同法'"},
+  {"question": "部门规章有几部？", "route": "meta", "sql": "SELECT COUNT(*) FROM laws WHERE level = '部门规章'"},
+  {"question": "年休假条例里，工作多久才能休带薪年假？", "route": "search", "law": "职工带薪年休假条例", "article": "第二条"},
+  {"question": "劳动法里，工资应当多久发一次？", "route": "search", "law": "中华人民共和国劳动法", "article": "第五十条"},
+  {"question": "超龄劳动者规定里，工资最低不能低于多少？", "route": "search", "law": "超龄劳动者基本权益保障暂行规定", "article": "第十一条"},
+  {"question": "超龄劳动者规定里，发生争议怎么处理？", "route": "search", "law": "超龄劳动者基本权益保障暂行规定", "article": "第十九条"},
+  {"question": "年休假条例里，因为年休假发生争议怎么处理？", "route": "search", "law": "职工带薪年休假条例", "article": "第八条"},
+  {"question": "超龄劳动者规定里，公司要给员工交工伤保险吗？", "route": "search", "law": "超龄劳动者基本权益保障暂行规定", "article": "第十五条"}
+]
