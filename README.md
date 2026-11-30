@@ -11,6 +11,8 @@
 
 学习方式是“原理讲解 + 代码实践 + 综合项目”。全部代码默认在本机运行：Ollama 提供 `qwen3:8b` 和 `bge-m3`，向量库用不需要 Docker 的 Milvus Lite，不需要任何云端密钥；也可以通过环境变量切换到任何 OpenAI 兼容的云端服务。
 
+想在浏览器里按目录阅读全部章节，按下文“[本地阅读](#本地阅读)”启动文档站点即可：只需一条命令，不用安装依赖。
+
 ## 学完你能做什么
 
 - 说清 RAG 的工作原理，以及它和微调、长上下文各自适合什么场景
@@ -44,7 +46,7 @@
 
 **第一章 初识 RAG**
 
-- [ ] 第一节 RAG 是什么：让模型先查资料再回答 · `docs/chapter1/01_what_is_rag.md`（概念型 · —）
+- [x] [第一节 RAG 是什么：让模型先查资料再回答](./docs/chapter1/01_what_is_rag.md)（概念型 · —）
 - [ ] 第二节 环境准备与手写最小 RAG · `docs/chapter1/02_minimal_rag.md`（上手型 · 全部模块的雏形）
 - [ ] 第三节 用 LangChain 搭建 RAG：两步式与智能体式 · `docs/chapter1/03_langchain_rag.md`（上手型 · 应用）
 
@@ -189,11 +191,19 @@ cp .env.example .env          # 改用云端服务时，再修改 .env 中的地
 
 ## 本地阅读
 
+教程正文是一个 docsify 静态站点，即 `docs/` 目录，不需要构建，也不需要安装任何依赖。进入项目根目录后执行：
+
 ```bash
-python3 -m http.server 3000 -d docs
+python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态文件服务
 ```
 
-然后打开 http://localhost:3000 。
+然后用浏览器打开 http://localhost:3000 ，按左侧目录阅读。在终端按 `Ctrl+C` 停止服务。
+
+- **用系统自带的 Python 即可**：Python 3.7 及以上版本都支持 `-d` 参数，不必进入 uv 环境。Windows 上命令可能是 `python` 或 `py`。
+- **修改后刷新即可看到**：浏览器直接渲染 `docs/` 下的 Markdown，改完文档刷新页面就能看到。浏览器会缓存 `_sidebar.md`，侧边栏没更新时要强制刷新：macOS 按 `Cmd+Shift+R`，Windows 和 Linux 按 `Ctrl+Shift+R`。
+- **端口被占用时换一个**：启动时报 `Address already in use`（macOS 上完整报错是 `OSError: [Errno 48] Address already in use`），说明 3000 端口已被占用，可能是你之前启动的服务还在运行。这时换个端口，例如执行 `python3 -m http.server 8080 -d docs`，再打开 http://localhost:8080 。
+- **第一次打开需要联网**：docsify、Mermaid、KaTeX 等脚本从 jsDelivr CDN 加载。
+- **站点里的“完整代码”链接打不开**：站点以 `docs/` 为根目录，访问不到上一级的 `code/`。这些链接在编辑器或 GitHub 中可以正常打开；添加远程仓库后，会统一换成 GitHub 上的绝对链接。
 
 ## 默认假设
 
@@ -214,8 +224,9 @@ python3 -m http.server 3000 -d docs
 
 - 操作系统：macOS 27.2.1（Apple M4 Pro，24 GB 内存）
 - 语言版本：Python 3.12.16（uv 0.13.9 管理）
-- 模型服务：Ollama 0.40.18；`qwen3:8b`（Q4_K_M，本机 Modelfile 设置 `num_ctx 40960`）、`bge-m3`
+- 模型服务：Ollama 0.40.18；`qwen3:8b`（Q4_K_M，默认 Modelfile）、`bge-m3`
 - 关键依赖：见“环境准备”中的版本列表
+- 第一章第一节：`openai==3.60.0`、`python-dotenv==1.2.4`；`MODEL_NAME=qwen3:8b`，`REASONING_EFFORT=none`
 
 ## 参考资料
 
