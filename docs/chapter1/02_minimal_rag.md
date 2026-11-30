@@ -43,7 +43,7 @@
 
 关键词查找并非没用：用户直接问“第四十四条”或者输入“工资报酬”这类正式说法时，它又准又快。第四章会把两种检索结合起来使用。
 
-> [本节完整代码：关键词查找](../../code/C1/02_keyword_search.py)
+> [本节完整代码：关键词查找](https://github.com/hiyishui/rag-tutorial/blob/main/code/C1/02_keyword_search.py)
 
 ## 二、环境准备
 
@@ -193,7 +193,7 @@ qwen3:8b    500a1f067a9f    7.4 GB    100% GPU     16384      llamacpp    4 minu
 
 > 作者用第 2、3 两种方法验证过：输出都是读入 6663 个 token，首尾暗号都答对。上面这段输出来自方法 2，验证时服务开在另一个端口，没有改动本机的全局设置，因此第一行显示的地址与你的会有出入。方法 1 是 Ollama 应用的图形界面设置，没有实测。
 
-> [本节完整代码：环境检查](../../code/C1/02_check_env.py)
+> [本节完整代码：环境检查](https://github.com/hiyishui/rag-tutorial/blob/main/code/C1/02_check_env.py)
 
 ## 三、分步实践：手写最小 RAG
 
@@ -347,7 +347,7 @@ def generate(question: str, hits: list[tuple[dict, float]]) -> str:
 
 > 两次运行的结果一样吗？本机重跑一次，检索分数完全相同，问题 2 的回答措辞却略有变化：“而《中华人民共和国劳动法》第四十四条明确规定”变成了“其中，第四十四条明确规定”，结论和引用不变。即使设了 `temperature=0` 和 `seed`，推理服务内部的计算细节也可能让输出出现细小差异[^7]。你看到的措辞和上面不完全一样，是正常现象。
 
-> [本节完整代码：最小 RAG](../../code/C1/02_minimal_rag.py)
+> [本节完整代码：最小 RAG](https://github.com/hiyishui/rag-tutorial/blob/main/code/C1/02_minimal_rag.py)
 
 ## 四、常见报错与排查
 
@@ -366,7 +366,7 @@ def generate(question: str, hits: list[tuple[dict, float]]) -> str:
 
 1. **观察**：把 `02_minimal_rag.py` 中的 `TOP_K` 改成 10 再运行。问题 2 的检索结果里出现《劳动法》第四十四条了吗？排在第几？回答有什么变化？把资料从 3 条加到 10 条，又带来了什么代价？代价可以从两方面看：检索结果里混进了几条与问题无关的条文；用 `time uv run python code/C1/02_minimal_rag.py` 比较前后的运行时间。
 2. **解释**：问题 2 的回答引用了《劳动法》第四十四条，说出了 150% 的标准，但 `TOP_K=3` 时的检索结果里并没有这一条。这些内容是从哪来的？结合上一节“参数化记忆”和“非参数化记忆”的区别，说明为什么这是隐患，哪怕这次内容是对的。
-3. **修改**：给最小 RAG 加一道“相似度阈值”：检索到的最高分低于阈值时，直接回答“资料中没有找到依据”，不再调用大模型。先打印几个无关问题的最高分，例如“个人所得税专项附加扣除有哪些？”“怎么申请公租房？”，把它们和本节三个问题的最高分放在一起比较，阈值选在两组分数之间。再用“公司裁员，我工作了 3 年 8 个月，能拿多少经济补偿？”试一试。提示：判断加在 `retrieve` 之后、`generate` 之前；`retrieve` 返回的结果已按分数从高到低排好，`hits[0][1]` 就是最高分。参考答案：[code/C1/work_02_threshold.py](../../code/C1/work_02_threshold.py)，运行命令 `uv run python code/C1/work_02_threshold.py`。参考答案用 `import_module("02_minimal_rag")` 直接复用本节的函数：运行脚本时，Python 会先在脚本所在的目录里找模块，所以不用写路径。
+3. **修改**：给最小 RAG 加一道“相似度阈值”：检索到的最高分低于阈值时，直接回答“资料中没有找到依据”，不再调用大模型。先打印几个无关问题的最高分，例如“个人所得税专项附加扣除有哪些？”“怎么申请公租房？”，把它们和本节三个问题的最高分放在一起比较，阈值选在两组分数之间。再用“公司裁员，我工作了 3 年 8 个月，能拿多少经济补偿？”试一试。提示：判断加在 `retrieve` 之后、`generate` 之前；`retrieve` 返回的结果已按分数从高到低排好，`hits[0][1]` 就是最高分。参考答案：[code/C1/work_02_threshold.py](https://github.com/hiyishui/rag-tutorial/blob/main/code/C1/work_02_threshold.py)，运行命令 `uv run python code/C1/work_02_threshold.py`。参考答案用 `import_module("02_minimal_rag")` 直接复用本节的函数：运行脚本时，Python 会先在脚本所在的目录里找模块，所以不用写路径。
 
    <details>
    <summary>参考答案的运行结果与分析（做完再看）</summary>

@@ -21,7 +21,7 @@ flowchart TB
     E --> F["下一节：分块"]
 ```
 
-本节用三份官方文件，来源登记在 [data/README.md](../../data/README.md)：
+本节用三份官方文件，来源登记在 [data/README.md](https://github.com/hiyishui/rag-tutorial/blob/main/data/README.md)：
 
 | 格式 | 文件 | 来源 | 特点 |
 |---|---|---|---|
@@ -49,7 +49,7 @@ HTML 和 PDF 是同一部规定的两个版本，正好可以互相核对。DOCX
 
 ### 2.1 HTML：先找准正文在哪
 
-**原理。** 网页是标签和文字交织成的一棵树：`<p>` 是段落，`<script>` 里是 JavaScript 代码，`<style>` 里是样式；正文之外还有导航、页脚、分享按钮。解析 HTML 要做三件事：去掉标签、找到正文，同时留住段落之间的分界（去掉的是标签本身，不是段落结构）。[04_parse_html.py](../../code/C2/04_parse_html.py) 对同一个页面比较了四种方法：
+**原理。** 网页是标签和文字交织成的一棵树：`<p>` 是段落，`<script>` 里是 JavaScript 代码，`<style>` 里是样式；正文之外还有导航、页脚、分享按钮。解析 HTML 要做三件事：去掉标签、找到正文，同时留住段落之间的分界（去掉的是标签本身，不是段落结构）。[04_parse_html.py](https://github.com/hiyishui/rag-tutorial/blob/main/code/C2/04_parse_html.py) 对同一个页面比较了四种方法：
 
 ```python
 def by_regex(html):
@@ -171,7 +171,7 @@ first_published_time: 2026-06-10-16:00:00
 
 **原理。** PDF 不是“文字加格式”，而是一份绘图指令清单，规定每一页在什么位置画什么[^3]。文字通常用“显示文字”的指令 `Tj`、`TJ` 画出，指令里带着字体和字符编码，抽取工具顺着编码就能还原出文字，这部分叫**文字层**。但同样的字形也可以当作图形来画：用 `m`（移动画笔）、`l`（画直线）、`c`（画曲线）勾出每个字的轮廓，再用 `f` 填充。排版时把文字“转曲”（转成曲线轮廓），或者把纸质文件扫描成图片，得到的 PDF 看上去和普通 PDF 一样，却没有文字层：画线指令里只记着线条从哪里画到哪里，没有“这是哪个字”的信息，抽取工具无从还原，只能像人眼一样去“看”。
 
-[04_parse_pdf.py](../../code/C2/04_parse_pdf.py) 第一步先查文字层：
+[04_parse_pdf.py](https://github.com/hiyishui/rag-tutorial/blob/main/code/C2/04_parse_pdf.py) 第一步先查文字层：
 
 ```python
 def inspect_text_layer(path=PDF):
@@ -207,7 +207,7 @@ def inspect_text_layer(path=PDF):
 - `page.render(scale=2)`：`scale` 是每个 PDF 单位（1/72 英寸）对应的像素数[^5]，2 倍就是 144 DPI（每英寸 144 个像素），A4 页面得到 1191×1684 像素的图片。
 - RapidOCR 把百度飞桨 PaddleOCR 的模型转成了 ONNX 格式（一种通用的模型文件格式，不依赖训练时用的框架），用 onnxruntime（运行 ONNX 模型的推理库）在 CPU 上运行[^6]，不需要 GPU；默认模型直接打包在 `rapidocr` 安装包里（约 27 MB），安装后无需另外下载。它分三步处理：**检测**找出每一行文字的位置；**方向分类**判断这一行是否倒置（转了 180 度），倒置的先转正；**识别**把这一行的图片转成文字，并给出这一行的置信度（0 到 1，越高表示模型越有把握）。
 
-核心是这几行（完整函数见 [04_parse_pdf.py](../../code/C2/04_parse_pdf.py) 的 `ocr_pdf`）：
+核心是这几行（完整函数见 [04_parse_pdf.py](https://github.com/hiyishui/rag-tutorial/blob/main/code/C2/04_parse_pdf.py) 的 `ocr_pdf`）：
 
 ```python
     engine = RapidOCR(params={"Global.log_level": "warning", "Global.use_cls": use_cls})
@@ -242,7 +242,7 @@ x= 135– 576 y= 682  义务，根据《全国人民代表大会常务委员会�
 
 每页约 1 秒，置信度都在 0.86 以上，看起来不错。可按返回顺序拼起来是这样的：“第一条 为了保障超过法定退休年龄的劳动”后面紧跟“用人单位应当保障超龄劳动者获得劳动报”。公报是双栏排版，左栏 x 在 134–576，右栏在 615–1058，按“从上到下”排序时两栏的行交替出现，句子全乱了。页眉“国务院公报2026·16”“部门文件”也混在里面。还有一处更隐蔽的问题：标题（y=293）后面直接跳到 y=392，原文里题注的第一行“（2025年10月24日经……”不见了。
 
-**版面还原。** [04_pdf_layout.py](../../code/C2/04_pdf_layout.py) 用文本框的坐标把行重新排好、接成段落，规则有四条：
+**版面还原。** [04_pdf_layout.py](https://github.com/hiyishui/rag-tutorial/blob/main/code/C2/04_pdf_layout.py) 用文本框的坐标把行重新排好、接成段落，规则有四条：
 
 1. **去掉页眉页脚**：整个框落在页面最上方 9% 范围内的是页眉，落在最下方 8.8% 范围内的是页码（代码里写成 `HEADER = 0.09`、`FOOTER = 0.912`，都从页面顶端量起）。这两个比例是对照这份公报的版式定的。
 2. **分栏**：跨过页面中线的行是通栏（标题、题注），其余的按在中线左边还是右边分到两栏。通栏把页面切成上下几段，每段先读完左栏，再读右栏。
@@ -291,7 +291,7 @@ def reading_order(lines, width):
 
 > 问：置信度都在 0.86 以上，为什么会整行丢失？
 
-[04_debug_cls.py](../../code/C2/04_debug_cls.py) 用自己写的 `spy` 函数替换了 `engine` 对象上的 `run_ocr_steps` 方法（这种做法叫 monkey patch）：`spy` 先调用原来的方法，再把检测、方向分类、识别三步的中间结果打印出来。替换只对这一个 `engine` 对象有效。运行 `uv run python code/C2/04_debug_cls.py`：
+[04_debug_cls.py](https://github.com/hiyishui/rag-tutorial/blob/main/code/C2/04_debug_cls.py) 用自己写的 `spy` 函数替换了 `engine` 对象上的 `run_ocr_steps` 方法（这种做法叫 monkey patch）：`spy` 先调用原来的方法，再把检测、方向分类、识别三步的中间结果打印出来。替换只对这一个 `engine` 对象有效。运行 `uv run python code/C2/04_debug_cls.py`：
 
 ```text
 检测：找到 57 个文本框
@@ -321,7 +321,7 @@ y=346 的文本框 → 方向分类：180 度（置信度 0.98）→ 识别：''
 
 ### 2.3 Word（DOCX）：按原顺序读，处理合并单元格
 
-**原理。** DOCX 文件其实是一个压缩包，正文存放在包里的 XML 文件中，由段落（`<w:p>`）和表格（`<w:tbl>`）按顺序排列。python-docx 把它们读成 `Paragraph` 和 `Table` 对象。运行 `uv run python code/C2/04_parse_docx.py`（代码见 [04_parse_docx.py](../../code/C2/04_parse_docx.py)），输出的第 1、2 部分：
+**原理。** DOCX 文件其实是一个压缩包，正文存放在包里的 XML 文件中，由段落（`<w:p>`）和表格（`<w:tbl>`）按顺序排列。python-docx 把它们读成 `Paragraph` 和 `Table` 对象。运行 `uv run python code/C2/04_parse_docx.py`（代码见 [04_parse_docx.py](https://github.com/hiyishui/rag-tutorial/blob/main/code/C2/04_parse_docx.py)），输出的第 1、2 部分：
 
 ```text
 == 1. 只读 doc.paragraphs ==
@@ -394,7 +394,7 @@ def unique_cells(row):
 
 记录数可以用常识核对：男职工表从 1965 年 1 月排到 1976 年 12 月，正好 144 个月；原 55 岁女职工表从 1970 年到 1981 年，也是 144 个月；原 50 岁女职工表从 1975 年到 1984 年，120 个月；最低缴费年限表从 2025 年到 2039 年，15 年。四个数都对得上，说明没有漏行，也没有把表头、说明误当成数据。
 
-**优劣。** DOCX 保留了真正的表格，这是它最大的价值。同一份决定，中国人大网和中国政府网上的附件对照表都是图片（见 [data/README.md](../../data/README.md)），要拿到数据只能 OCR。代价是 Word 里为排版服务的写法（合并单元格、并排子表、续表）要逐一识别，规则也和具体表格的样式有关。
+**优劣。** DOCX 保留了真正的表格，这是它最大的价值。同一份决定，中国人大网和中国政府网上的附件对照表都是图片（见 [data/README.md](https://github.com/hiyishui/rag-tutorial/blob/main/data/README.md)），要拿到数据只能 OCR。代价是 Word 里为排版服务的写法（合并单元格、并排子表、续表）要逐一识别，规则也和具体表格的样式有关。
 
 ## 三、对比与选型
 
@@ -428,7 +428,7 @@ def unique_cells(row):
 | rapidocr、onnxruntime | OCR 与模型推理 | 3.10.0、1.32.0 |
 | python-docx | 读取 DOCX | 1.2.0 |
 
-`data/C2/` 里的 PDF 和 DOCX 随仓库提供；网页由 `04_parse_html.py` 在第一次运行时下载，需要能访问 www.gov.cn。下载失败时检查网络后重新运行即可；下载成功后就一直读缓存。
+`data/C2/` 里的 PDF 和 DOCX 随仓库提供；网页由 `04_parse_html.py` 在第一次运行时下载，需要能访问 `www.gov.cn`。下载失败时检查网络后重新运行即可；下载成功后就一直读缓存。
 
 ### 4.2 按顺序运行
 
@@ -447,7 +447,7 @@ uv run python code/C2/04_loaders.py      # 统一包装成 Document
 
 ### 4.3 实现 BaseLoader
 
-LangChain 的文档加载器都实现 `BaseLoader` 接口[^13]。自己写加载器时，只需要实现 `lazy_load()`：用 `yield` 逐个产出 `Document`。调用方可以用 `load()` 一次拿到完整的列表（它就是 `list(self.lazy_load())`），也可以直接遍历 `lazy_load()`，边读边处理，文件很多时不必一次全部放进内存。[04_loaders.py](../../code/C2/04_loaders.py) 为三种格式各写了一个加载器，内部直接调用前面几个脚本里的函数。这些脚本的文件名以数字开头，不能写成 `import 04_parse_html`，所以用 `importlib.import_module("04_parse_html")` 按字符串导入；直接运行脚本时，Python 会把脚本所在的目录加入模块搜索路径，同目录下的文件都能找到。以网页为例：
+LangChain 的文档加载器都实现 `BaseLoader` 接口[^13]。自己写加载器时，只需要实现 `lazy_load()`：用 `yield` 逐个产出 `Document`。调用方可以用 `load()` 一次拿到完整的列表（它就是 `list(self.lazy_load())`），也可以直接遍历 `lazy_load()`，边读边处理，文件很多时不必一次全部放进内存。[04_loaders.py](https://github.com/hiyishui/rag-tutorial/blob/main/code/C2/04_loaders.py) 为三种格式各写了一个加载器，内部直接调用前面几个脚本里的函数。这些脚本的文件名以数字开头，不能写成 `import 04_parse_html`，所以用 `importlib.import_module("04_parse_html")` 按字符串导入；直接运行脚本时，Python 会把脚本所在的目录加入模块搜索路径，同目录下的文件都能找到。以网页为例：
 
 ```python
 class GovHtmlLoader(BaseLoader):
@@ -512,7 +512,7 @@ page_content 开头：为了深入贯彻落实党中央关于渐进式延迟法�
 
 ## 练习
 
-1. **观察**：PDF 渲染倍率对结果有什么影响？把 [04_pdf_layout.py](../../code/C2/04_pdf_layout.py) 末尾 `== 3.` 那一步里的 `pdf_demo.load_ocr(use_cls=False)` 依次改成 `pdf_demo.load_ocr(scale=1, use_cls=False)`、`scale=1.5`、`scale=3`，各运行一次，记下段落数和相似度。也可以直接运行参考答案 [work_04_render_scale.py](../../code/C2/work_04_render_scale.py)，它依次跑倍率 1、1.5、2、3，还打印了第 1 页标题、题注第一行的框高和正文行高。提示：如果某个倍率下段落数明显不对，对照 `to_paragraphs` 里判断标题的条件，看看这几个框高。
+1. **观察**：PDF 渲染倍率对结果有什么影响？把 [04_pdf_layout.py](https://github.com/hiyishui/rag-tutorial/blob/main/code/C2/04_pdf_layout.py) 末尾 `== 3.` 那一步里的 `pdf_demo.load_ocr(use_cls=False)` 依次改成 `pdf_demo.load_ocr(scale=1, use_cls=False)`、`scale=1.5`、`scale=3`，各运行一次，记下段落数和相似度。也可以直接运行参考答案 [work_04_render_scale.py](https://github.com/hiyishui/rag-tutorial/blob/main/code/C2/work_04_render_scale.py)，它依次跑倍率 1、1.5、2、3，还打印了第 1 页标题、题注第一行的框高和正文行高。提示：如果某个倍率下段落数明显不对，对照 `to_paragraphs` 里判断标题的条件，看看这几个框高。
 
    <details>
    <summary>作者运行的结果（输出节选，做完再看）</summary>
@@ -572,7 +572,7 @@ page_content 开头：为了深入贯彻落实党中央关于渐进式延迟法�
    <details>
    <summary>参考答案（做完再看）</summary>
 
-   代码见 [work_04_auto_header.py](../../code/C2/work_04_auto_header.py)：先统计每段文字出现在哪几页，再逐个文本框判断“是否在页面边缘”和“文字是否跨页重复，或者形如页码”，两个条件都满足的删掉。运行 `uv run python code/C2/work_04_auto_header.py`：
+   代码见 [work_04_auto_header.py](https://github.com/hiyishui/rag-tutorial/blob/main/code/C2/work_04_auto_header.py)：先统计每段文字出现在哪几页，再逐个文本框判断“是否在页面边缘”和“文字是否跨页重复，或者形如页码”，两个条件都满足的删掉。运行 `uv run python code/C2/work_04_auto_header.py`：
 
    ```text
    识别出 8 个页眉页脚：[(1, '-30'), (1, '国务院公报2026·16'), (1, '部门文件'), (2, '国务院公报2026·16'), (2, '部门文件'), (3, '-32'), (3, '国务院公报2026·16'), (3, '部门文件')]

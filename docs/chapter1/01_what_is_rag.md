@@ -217,7 +217,7 @@ answer, _ = chat([{"role": "user", "content": "《超龄劳动者基本权益保
 answer, _ = chat([{"role": "user", "content": QUESTION}])
 ```
 
-第三段是开卷：先“查资料”，再把资料和问题一起交给模型。资料是 `data/C1/` 下的两个文本文件，内容是从官方网站逐字摘录的法条，来源见 [data/README.md](../../data/README.md)。
+第三段是开卷：先“查资料”，再把资料和问题一起交给模型。资料是 `data/C1/` 下的两个文本文件，内容是从官方网站逐字摘录的法条，来源见 [data/README.md](https://github.com/hiyishui/rag-tutorial/blob/main/data/README.md)。
 
 ```python
 SOURCES = ["overage_workers_excerpt.txt", "labor_law_excerpt.txt"]
@@ -292,7 +292,7 @@ answer, prompt_tokens = chat([{"role": "system", "content": SYSTEM}, {"role": "u
 
 开卷回答跳过了第 1 步，也没有说出第 3 步的具体标准。资料里明明都有，模型却没用全。这是生成环节要解决的问题，第五章第一节会讲。
 
-> [本节完整代码](../../code/C1/01_closed_vs_open_book.py)
+> [本节完整代码](https://github.com/hiyishui/rag-tutorial/blob/main/code/C1/01_closed_vs_open_book.py)
 
 ## 四、常见误区
 
@@ -316,7 +316,7 @@ answer, prompt_tokens = chat([{"role": "system", "content": SYSTEM}, {"role": "u
 
 1. **观察**：把 `01_closed_vs_open_book.py` 中的 `SOURCES` 改成只保留 `"labor_law_excerpt.txt"`，去掉超龄规定，重新运行。开卷回答引用了哪几条？打开 `data/C1/labor_law_excerpt.txt` 逐条对照：这些条文里出现过“退休”或“返聘”吗？回答的结论能从这些条文推出来吗？判断方法是：结论里的关键对象（退休返聘人员）必须在引用的条文里有依据。你看到的输出可能和别人的不同，重点是逐条核对引用的条文能否推出结论。
 2. **解释**：闭卷②为什么会认为返聘人员“不再受《劳动法》和《劳动合同法》的保护”？读一读 `data/C1/interpretation1_excerpt.txt` 和 `data/C1/interpretation2_excerpt.txt`，说明这种说法的来历，以及它从哪天起失去依据。再想一想：开卷时模型“改口”了，是因为它的参数被更新了吗？
-3. **修改**：模拟一个没有及时更新的知识库。写一个脚本，对同一个问题提问两次：第一次只给 `interpretation1_excerpt.txt`；第二次给全部四份资料，即超龄规定、劳动法、解释（一）、解释（二）。比较两次回答，说明 RAG 的回答质量为什么受知识库时效的制约。提示：复制 `01_closed_vs_open_book.py` 的开卷部分，把资料列表换成两组，各问一次即可。参考答案：[code/C1/work_01_stale_context.py](../../code/C1/work_01_stale_context.py)，运行命令 `uv run python code/C1/work_01_stale_context.py`。
+3. **修改**：模拟一个没有及时更新的知识库。写一个脚本，对同一个问题提问两次：第一次只给 `interpretation1_excerpt.txt`；第二次给全部四份资料，即超龄规定、劳动法、解释（一）、解释（二）。比较两次回答，说明 RAG 的回答质量为什么受知识库时效的制约。提示：复制 `01_closed_vs_open_book.py` 的开卷部分，把资料列表换成两组，各问一次即可。参考答案：[code/C1/work_01_stale_context.py](https://github.com/hiyishui/rag-tutorial/blob/main/code/C1/work_01_stale_context.py)，运行命令 `uv run python code/C1/work_01_stale_context.py`。
 
    <details>
    <summary>参考答案的运行结果（输出节选，做完再看）</summary>

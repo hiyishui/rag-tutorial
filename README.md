@@ -53,7 +53,7 @@
 **第二章 数据准备**
 
 - [x] [第一节 文档加载与解析](./docs/chapter2/04_document_parsing.md)（方法型 · 数据准备）
-- [ ] 第二节 文本分块 · `docs/chapter2/05_text_chunking.md`（方法型 · 数据准备）
+- [x] [第二节 文本分块](./docs/chapter2/05_text_chunking.md)（方法型 · 数据准备）
 
 **第三章 向量化与索引**
 
@@ -204,13 +204,13 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - **修改后刷新即可看到**：浏览器直接渲染 `docs/` 下的 Markdown。`docs/index.html` 已配置成每次加载 Markdown 前先向服务器确认有没有更新，改完文档刷新页面就能看到。如果你在加入这项配置之前就打开过站点，需要强制刷新一次，让浏览器换上新的 `index.html`：macOS 按 `Cmd+Shift+R`，Windows 和 Linux 按 `Ctrl+Shift+R`。
 - **端口被占用时换一个**：启动时报 `Address already in use`（macOS 上完整报错是 `OSError: [Errno 48] Address already in use`），说明 3000 端口已被占用，可能是你之前启动的服务还在运行。这时换个端口，例如执行 `python3 -m http.server 8080 -d docs`，再打开 http://localhost:8080 。
 - **第一次打开需要联网**：docsify、Mermaid、KaTeX 等脚本从 jsDelivr CDN 加载。
-- **站点里的“完整代码”链接打不开**：站点以 `docs/` 为根目录，访问不到上一级的 `code/`。这些链接在编辑器或 GitHub 中可以正常打开；添加远程仓库后，会统一换成 GitHub 上的绝对链接。
+- **代码链接指向 GitHub**：站点以 `docs/` 为根目录，访问不到上一级的 `code/` 和 `data/`，所以文中的“完整代码”等链接都指向 [GitHub 仓库](https://github.com/hiyishui/rag-tutorial) `main` 分支上的文件。刚写完、还没推送的文件，推送之后链接才能打开。
 
 ## 默认假设
 
 规划时你没有指定、由我采用的假设，确认大纲时可以一并修改：
 
-- **教程目录**：`./rag-tutorial/`。还没有远程仓库，文档中的代码链接先用相对路径；添加远程仓库后，统一替换为绝对链接。
+- **教程目录**：`./rag-tutorial/`，远程仓库是 https://github.com/hiyishui/rag-tutorial 。文档中指向代码和数据的链接使用 GitHub 上 `main` 分支的绝对地址。
 - **模型服务**：默认用本机 Ollama 的 OpenAI 兼容接口，生成用 `qwen3:8b`（默认关闭思考模式，以降低延迟），嵌入用 `bge-m3`。改用 DeepSeek、通义千问、OpenAI 等云端服务时，只需修改 `.env` 中的 `OPENAI_BASE_URL`、`OPENAI_API_KEY`、`MODEL_NAME` 等变量。
 - **框架选择**：手写部分只用 `openai` SDK 和 `numpy`。落地部分用 LangChain 1.x（`langchain-core`、`langchain-text-splitters`、`langchain-ollama` / `langchain-openai`、`langchain-milvus`）和 LangGraph 1.x。不使用已经停止维护的 `langchain-community`；必须用到的旧组件（如 `EnsembleRetriever`）从 `langchain-classic` 引入，并注明它是旧接口。
 - **向量库**：Milvus Lite 3.x，`pip` 安装即可，不需要 Docker；同一套 API 可以切换到 Docker 部署的 Milvus。
@@ -231,6 +231,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 第一章第二节：另加 `numpy==2.5.5`；在 Ollama 默认上下文窗口（4096）和 `OLLAMA_CONTEXT_LENGTH=16384` 两种设置下都运行过环境检查，Modelfile 方式（`num_ctx 16384`）也验证过
 - 第一章第三节：另加 `langchain==1.5.2`、`langchain-core==1.8.5`、`langchain-openai==1.8.5`（`langgraph==1.2.24` 作为依赖安装）；智能体示例在思考模式关闭（`REASONING_EFFORT=none`）和打开（留空）两种设置下都运行过
 - 第二章第一节：另加 `beautifulsoup4==4.15.0`、`trafilatura==2.4.0`、`pypdf==7.2.0`、`pypdfium2==5.15.2`、`rapidocr==3.10.0`、`onnxruntime==1.32.0`、`python-docx==1.2.0`（`pillow==13.0.0`、`opencv-python-headless==5.1.0.95` 等作为依赖安装）；OCR 只用 CPU；示例网页于 2026-11-30 下载，清空 `data/C2/cache/` 后按文档顺序完整运行过一遍
+- 第二章第二节：另加 `langchain-text-splitters==1.2.0`；嵌入截断的实验在 Ollama 0.40.18 默认设置下进行（bge-m3 实际每次最多处理 2048 个 token），换用其他版本或设置时，截断位置可能不同
 
 ## 参考资料
 

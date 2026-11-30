@@ -55,7 +55,7 @@ langgraph-sdk        0.4.14
 
 ## 三、分步实践
 
-本节有两个示例：[03_langchain_two_step.py](../../code/C1/03_langchain_two_step.py)（97 行）实现两步式，[03_langchain_agent.py](../../code/C1/03_langchain_agent.py)（51 行）实现智能体式。后者直接复用前者定义的模型和建库函数。
+本节有两个示例：[03_langchain_two_step.py](https://github.com/hiyishui/rag-tutorial/blob/main/code/C1/03_langchain_two_step.py)（97 行）实现两步式，[03_langchain_agent.py](https://github.com/hiyishui/rag-tutorial/blob/main/code/C1/03_langchain_agent.py)（51 行）实现智能体式。后者直接复用前者定义的模型和建库函数。
 
 ### 3.1 接入模型：`ChatOpenAI` 与 `OpenAIEmbeddings`
 
@@ -200,7 +200,7 @@ print((retriever | format_docs).invoke("加班费怎么算？"))  # 拼好的资
 
 和上一节手写版对照：9 个检索分数一个不差，三个回答也逐字相同，连问题 2 凭记忆补出第四十四条的毛病都一样。这说明 LangChain 没有改变任何原理：嵌入模型相同、余弦相似度相同、提示词相同，结果自然相同。它省掉的只是把各步骤连起来的代码。
 
-> [本节完整代码：两步式](../../code/C1/03_langchain_two_step.py)
+> [本节完整代码：两步式](https://github.com/hiyishui/rag-tutorial/blob/main/code/C1/03_langchain_two_step.py)
 
 ### 3.5 智能体式：用 `create_agent` 让模型自己决定检索
 
@@ -284,7 +284,7 @@ agent = create_agent(model=base.llm, tools=[search_laws], system_prompt=SYSTEM)
 
 本课的综合项目以两步式为主干。第七章和第九章会用 LangGraph 把智能体的关键步骤写进代码，比如“检索 → 判断资料够不够 → 不够就换个说法再查”，在灵活和可控之间找平衡。
 
-> [本节完整代码：智能体式](../../code/C1/03_langchain_agent.py)
+> [本节完整代码：智能体式](https://github.com/hiyishui/rag-tutorial/blob/main/code/C1/03_langchain_agent.py)
 
 ## 四、常见报错与排查
 
@@ -349,7 +349,7 @@ LangChain 1.x 删改了大量旧接口，网上的旧教程是最大的“坑”
       对第二个元素再用 `re.findall(r"第[一二三四五六七八九十百零]+条", ...)` 拆出每个条号；遇到“本法”就换成 `doc` 自己的法规名；最后到 `INDEX` 里查出对应的 `Document`。验证：对《超龄劳动者基本权益保障暂行规定》第九条调用，应返回《劳动法》第四十一、四十二、四十四条；对《劳动法》第四十二条调用，应返回“本法第四十一条”，即《劳动法》第四十一条。
    3. **改工具**：在 `search_laws` 里，对检索到的每一条调用 `referenced_docs`，把还不在列表里的条文追加到末尾，再格式化返回。
 
-   参考答案：[code/C1/work_03_expand_refs.py](../../code/C1/work_03_expand_refs.py)，运行命令 `uv run python code/C1/work_03_expand_refs.py`。
+   参考答案：[code/C1/work_03_expand_refs.py](https://github.com/hiyishui/rag-tutorial/blob/main/code/C1/work_03_expand_refs.py)，运行命令 `uv run python code/C1/work_03_expand_refs.py`。
 
    <details>
    <summary>参考答案的运行结果与分析（做完再看）</summary>
