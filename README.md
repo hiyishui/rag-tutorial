@@ -48,7 +48,7 @@
 
 - [x] [第一节 RAG 是什么：让模型先查资料再回答](./docs/chapter1/01_what_is_rag.md)（概念型 · —）
 - [x] [第二节 环境准备与手写最小 RAG](./docs/chapter1/02_minimal_rag.md)（上手型 · 全部模块的雏形）
-- [ ] 第三节 用 LangChain 搭建 RAG：两步式与智能体式 · `docs/chapter1/03_langchain_rag.md`（上手型 · 应用）
+- [x] [第三节 用 LangChain 搭建 RAG：两步式与智能体式](./docs/chapter1/03_langchain_rag.md)（上手型 · 应用）
 
 **第二章 数据准备**
 
@@ -200,7 +200,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 然后用浏览器打开 http://localhost:3000 ，按左侧目录阅读。在终端按 `Ctrl+C` 停止服务。
 
 - **用系统自带的 Python 即可**：Python 3.7 及以上版本都支持 `-d` 参数，不必进入 uv 环境。Windows 上命令可能是 `python` 或 `py`。
-- **修改后刷新即可看到**：浏览器直接渲染 `docs/` 下的 Markdown，改完文档刷新页面就能看到。浏览器会缓存 `_sidebar.md`，侧边栏没更新时要强制刷新：macOS 按 `Cmd+Shift+R`，Windows 和 Linux 按 `Ctrl+Shift+R`。
+- **修改后刷新即可看到**：浏览器直接渲染 `docs/` 下的 Markdown。`docs/index.html` 已配置成每次加载 Markdown 前先向服务器确认有没有更新，改完文档刷新页面就能看到。如果你在加入这项配置之前就打开过站点，需要强制刷新一次，让浏览器换上新的 `index.html`：macOS 按 `Cmd+Shift+R`，Windows 和 Linux 按 `Ctrl+Shift+R`。
 - **端口被占用时换一个**：启动时报 `Address already in use`（macOS 上完整报错是 `OSError: [Errno 48] Address already in use`），说明 3000 端口已被占用，可能是你之前启动的服务还在运行。这时换个端口，例如执行 `python3 -m http.server 8080 -d docs`，再打开 http://localhost:8080 。
 - **第一次打开需要联网**：docsify、Mermaid、KaTeX 等脚本从 jsDelivr CDN 加载。
 - **站点里的“完整代码”链接打不开**：站点以 `docs/` 为根目录，访问不到上一级的 `code/`。这些链接在编辑器或 GitHub 中可以正常打开；添加远程仓库后，会统一换成 GitHub 上的绝对链接。
@@ -228,6 +228,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 关键依赖：见“环境准备”中的版本列表
 - 第一章第一节：`openai==3.60.0`、`python-dotenv==1.2.4`；`MODEL_NAME=qwen3:8b`，`REASONING_EFFORT=none`
 - 第一章第二节：另加 `numpy==2.5.5`；在 Ollama 默认上下文窗口（4096）和 `OLLAMA_CONTEXT_LENGTH=16384` 两种设置下都运行过环境检查，Modelfile 方式（`num_ctx 16384`）也验证过
+- 第一章第三节：另加 `langchain==1.5.2`、`langchain-core==1.8.5`、`langchain-openai==1.8.5`（`langgraph==1.2.24` 作为依赖安装）；智能体示例在思考模式关闭（`REASONING_EFFORT=none`）和打开（留空）两种设置下都运行过
 
 ## 参考资料
 

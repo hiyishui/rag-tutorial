@@ -102,6 +102,8 @@
         alias: { '/.*/_sidebar.md': '/_sidebar.md' },
         subMaxLevel: 3,
         auto2top: true,
+        // 每次加载 Markdown 前都向服务器确认是否有更新，避免浏览器缓存导致侧边栏和正文显示旧内容
+        requestHeaders: { 'cache-control': 'max-age=0' },
         search: { paths: 'auto', placeholder: '搜索', noData: '没有找到结果', depth: 6 },
         pagination: { previousText: '上一节', nextText: '下一节', crossChapter: true, crossChapterText: true },
         copyCode: { buttonText: '复制', errorText: '复制失败', successText: '已复制' },
