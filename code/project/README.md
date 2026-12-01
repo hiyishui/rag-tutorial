@@ -22,11 +22,15 @@ uv run python main.py survey       # 概览语料：每份文件的正文容器�
 uv run python main.py closed-book  # 不检索，直接把 5 个典型请求交给模型（约 1.5 分钟）
 uv run python main.py build-data   # 按条解析全部页面，检查通过后写入 data/project/laws.jsonl（不到 1 秒）
 uv run python main.py build-index  # 把 laws.jsonl 写进 Milvus Lite，建向量和 BM25 两路索引（第一次约 25 秒）
+uv run python main.py search "劳动合同法第三十九条是怎么规定的？"  # 检索一个问题，列出前 5 条
+uv run python main.py search       # 不给问题时，检索 5 个典型请求，标出依据
 ```
 
 `build-data` 读的是 `raw/` 里缓存的页面，要先运行 `fetch`。解析好的 `laws.jsonl` 已随仓库提交，后面各节直接读它，不下载也能运行。
 
 `build-index` 需要本机 Ollama 已拉取 `bge-m3`（嵌入模型的地址、密钥和模型名见 `.env.example`）。它只给新增和变了的记录算向量；`laws.jsonl` 没变时什么都不做。加 `--rebuild` 会删掉旧索引、全部重算。
+
+`search` 要先建好索引；第一次重排时从 ModelScope 下载重排模型 `BAAI/bge-reranker-v2-m3`（约 2.3 GB），之后每启动一次命令都要加载它，要几秒到半分钟。
 
 后面各节会陆续加上建库、问答、评估和 Web 界面等命令。
 
@@ -40,6 +44,7 @@ code/project/
 │   ├── data_preparation.py      # 数据准备：获取页面、定位正文、概览（第八章第一节）
 │   ├── law_parser.py            # 数据准备（续）：按条解析、合并修正、标注废止、检查（第八章第二节）
 │   ├── index_construction.py    # 索引构建：检索文字、向量、BM25、增量更新、自查（第八章第三节）
+│   ├── retrieval.py             # 检索：条号直达、混合检索、重排（第八章第四节）
 │   └── llm.py                   # 调用生成模型
 ├── experiments/                 # 支撑设计决定的对照实验，不属于助手本身
 ├── exercises/                   # 各节练习的参考答案

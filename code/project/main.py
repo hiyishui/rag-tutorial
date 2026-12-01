@@ -5,6 +5,7 @@
   closed-book  不检索，直接把 5 个典型请求交给模型（第八章第一节）
   build-data   把页面按条解析成记录，检查通过后写入 data/project/laws.jsonl（第八章第二节）
   build-index  把 laws.jsonl 写进 Milvus Lite，建向量和 BM25 两路索引；只更新变了的记录，--rebuild 全部重建（第八章第三节）
+  search       检索一个问题，列出前 5 条；不给问题时检索 5 个典型请求，标出依据（第八章第四节）
 """
 
 import argparse
@@ -147,6 +148,36 @@ def build_index(rebuild):
     print(json.dumps({**row, "fingerprint": row["fingerprint"][:16] + "…"}, ensure_ascii=False, indent=2))
 
 
+def search(question):
+    from modules import retrieval as rt
+
+    retriever = rt.Retriever()
+    if stale := retriever.stale():
+        print(f"索引和 laws.jsonl 有 {len(stale)} 条对不上（如 {stale[0]}），请先运行 uv run python main.py build-index")
+        return
+    if question:
+        items = [(question, [], [])]
+    else:  # 不给问题时检索 5 个典型请求：依据标“← 依据”，要避开的已废止条款标“← 要避开”
+        items = [(x["question"], [rt.ref_id(r) for r in x["basis"]], [rt.ref_id(r) for r in x.get("avoid", [])])
+                 for x in json.loads(config.TYPICAL.read_text(encoding="utf-8"))]
+    found = 0
+    for q, basis, avoid in items:
+        start = time.perf_counter()
+        result = retriever.retrieve(q)
+        found += sum(i in basis for i, _ in result["hits"])
+        laws = f"，点名：{'、'.join(result['laws'])}" if result["laws"] else ""
+        print(f"\n== {q}（{result['route']}{laws}；{time.perf_counter() - start:.1f} 秒）==")
+        if not result["hits"]:
+            print("  没有找到")
+        for i, score in result["hits"]:
+            mark = "  ← 依据" if i in basis else "  ← 要避开" if i in avoid else ""
+            record = retriever.records[i]
+            first = record["text"].split("\n")[0].removeprefix(record["label"]).lstrip("　")  # 第一行去掉条号
+            print(f"  {'' if score is None else f'{score:.3f}  '}{i}：{first[:24]}…{mark}")
+    if not question:
+        print(f"\n{len(items)} 个典型请求的 {sum(len(b) for _, b, _ in items)} 条依据，进了前 5 条的有 {found} 条")
+
+
 def closed_book():
     from modules import llm  # 只有这个命令要连模型服务
 
@@ -158,9 +189,10 @@ def closed_book():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="劳动法问答助手")
-    parser.add_argument("command", choices=["fetch", "survey", "closed-book", "build-data", "build-index"])
+    parser.add_argument("command", choices=["fetch", "survey", "closed-book", "build-data", "build-index", "search"])
+    parser.add_argument("question", nargs="?", help="search 时要检索的问题；不给时检索 5 个典型请求")
     parser.add_argument("--rebuild", action="store_true", help="build-index 时删掉旧索引，全部重建")
     args = parser.parse_args()
     commands = {"fetch": fetch, "survey": survey, "closed-book": closed_book, "build-data": build_data,
-                "build-index": lambda: build_index(args.rebuild)}
+                "build-index": lambda: build_index(args.rebuild), "search": lambda: search(args.question)}
     commands[args.command]()
