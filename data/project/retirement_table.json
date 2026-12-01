@@ -1,0 +1,30 @@
+{
+ "source": "《国务院关于渐进式延迟法定退休年龄的办法》所附的延迟法定退休年龄对照表，中国政府网页面上是图片，本教程作者从三类人员的表中各抄录若干行",
+ "url": "https://www.gov.cn/yaowen/liebiao/202409/content_6974294.htm",
+ "rows": [
+  {"category": "男职工", "birth": [1965, 1], "age": "60岁1个月", "retire": [2025, 2], "delay": 1},
+  {"category": "男职工", "birth": [1965, 4], "age": "60岁1个月", "retire": [2025, 5], "delay": 1},
+  {"category": "男职工", "birth": [1965, 5], "age": "60岁2个月", "retire": [2025, 7], "delay": 2},
+  {"category": "男职工", "birth": [1965, 12], "age": "60岁3个月", "retire": [2026, 3], "delay": 3},
+  {"category": "男职工", "birth": [1966, 9], "age": "60岁6个月", "retire": [2027, 3], "delay": 6},
+  {"category": "男职工", "birth": [1967, 8], "age": "60岁8个月", "retire": [2028, 4], "delay": 8},
+  {"category": "男职工", "birth": [1967, 9], "age": "60岁9个月", "retire": [2028, 6], "delay": 9},
+  {"category": "男职工", "birth": [1968, 9], "age": "61岁", "retire": [2029, 9], "delay": 12},
+  {"category": "男职工", "birth": [1970, 5], "age": "61岁5个月", "retire": [2031, 10], "delay": 17},
+  {"category": "男职工", "birth": [1970, 12], "age": "61岁6个月", "retire": [2032, 6], "delay": 18},
+  {"category": "男职工", "birth": [1971, 1], "age": "61岁7个月", "retire": [2032, 8], "delay": 19},
+  {"category": "男职工", "birth": [1972, 9], "age": "62岁", "retire": [2034, 9], "delay": 24},
+  {"category": "男职工", "birth": [1974, 4], "age": "62岁4个月", "retire": [2036, 8], "delay": 28},
+  {"category": "男职工", "birth": [1976, 8], "age": "62岁11个月", "retire": [2039, 7], "delay": 35},
+  {"category": "男职工", "birth": [1976, 9], "age": "63岁", "retire": [2039, 9], "delay": 36},
+  {"category": "男职工", "birth": [1976, 12], "age": "63岁", "retire": [2039, 12], "delay": 36},
+  {"category": "原法定退休年龄五十五周岁的女职工", "birth": [1970, 1], "age": "55岁1个月", "retire": [2025, 2], "delay": 1},
+  {"category": "原法定退休年龄五十五周岁的女职工", "birth": [1970, 5], "age": "55岁2个月", "retire": [2025, 7], "delay": 2},
+  {"category": "原法定退休年龄五十五周岁的女职工", "birth": [1971, 9], "age": "55岁6个月", "retire": [2027, 3], "delay": 6},
+  {"category": "原法定退休年龄五十五周岁的女职工", "birth": [1972, 8], "age": "55岁8个月", "retire": [2028, 4], "delay": 8},
+  {"category": "原法定退休年龄五十周岁的女职工", "birth": [1977, 9], "age": "51岁5个月", "retire": [2029, 2], "delay": 17},
+  {"category": "原法定退休年龄五十周岁的女职工", "birth": [1978, 11], "age": "52岁", "retire": [2030, 11], "delay": 24},
+  {"category": "原法定退休年龄五十周岁的女职工", "birth": [1979, 2], "age": "52岁1个月", "retire": [2031, 3], "delay": 25},
+  {"category": "原法定退休年龄五十周岁的女职工", "birth": [1980, 12], "age": "53岁", "retire": [2033, 12], "delay": 36}
+ ]
+}

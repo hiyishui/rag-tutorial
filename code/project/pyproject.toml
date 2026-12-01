@@ -7,6 +7,7 @@ dependencies = [
     "beautifulsoup4==4.15.0",
     "gradio==6.32.0",
     "jieba==0.42.1",
+    "langgraph==1.2.24",
     "milvus-lite==3.2.2",
     "modelscope==1.40.3",
     "openai==3.60.0",

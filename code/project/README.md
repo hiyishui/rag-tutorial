@@ -34,6 +34,7 @@ uv run python main.py ask "试用期公司可以随便辞退我吗？"  # 回答
 uv run python main.py evaluate     # 在评测集的 50 题上跑一遍完整流程，按题型打印检索和生成的成绩（约 3 分钟）
 uv run python main.py chat         # 命令行多轮对话：追问会结合前文改写，/new 开始新对话，/exit 退出
 uv run python main.py web          # 网页界面：浏览器打开 http://127.0.0.1:7860 ，按 Ctrl+C 停止
+uv run python main.py agent "我是男职工，1970 年 5 月出生，哪年哪月退休？"  # 用 Agentic RAG 工作流回答，列出每一步
 ```
 
 `build-data` 读的是 `raw/` 里缓存的页面，要先运行 `fetch`。解析好的 `laws.jsonl` 已随仓库提交，后面各节直接读它，不下载也能运行。
@@ -46,9 +47,11 @@ uv run python main.py web          # 网页界面：浏览器打开 http://127.0
 
 `evaluate` 读 `data/project/eval_set.json`，回答存在 `data/project/cache/evaluate.json`（不提交）。改动检索或生成以后运行一遍，和改动前的成绩对比。
 
-`search`、`ask`、`evaluate`、`chat`、`web` 检索之前要不要变换问题，由 `config.py` 的 `QUERY_MODE` 决定。默认 `"none"`，和第八章一样；改成 `"glossary"`，会先查 `data/project/glossary.json` 这张对照表，在问题后面补上口语说法对应的法律用语，再检索（第九章第一节，推荐打开）。
+`search`、`ask`、`evaluate`、`chat`、`web`、`agent` 检索之前要不要变换问题，由 `config.py` 的 `QUERY_MODE` 决定。默认 `"none"`，和第八章一样；改成 `"glossary"`，会先查 `data/project/glossary.json` 这张对照表，在问题后面补上口语说法对应的法律用语，再检索（第九章第一节，推荐打开）。
 
 `chat` 和 `web` 在 `ask` 的基础上支持多轮对话：追问先结合上一轮改写成完整的问题再检索，改写过的会先说明按什么问题检索。`chat` 也能用管道输入，一行一个问题，比如 `printf '试用期最长能约定多久？\n这期间工资最低多少？\n' | uv run python main.py chat`。`web` 用 Gradio 做界面，每个打开页面的人各有一段对话，刷新页面就重新开始；地址和端口在 `config.py` 的 `WEB_HOST`、`WEB_PORT` 里改。界面没有登录，只适合在本机使用。
+
+`agent` 用第九章第三节的工作流回答一个问题：模型先判断要不要计算、从问题里读出参数，经济补偿、年休假工资、延迟以后的退休时间由程序按法条规则计算；检索后顺着引用补上被引用的条文，有款被废止的补上废止它的那一条；模型再判断资料够不够，不够就补查一次，然后生成。每题调用 3 次模型，用时约是 `ask` 的两倍；`ask`、`chat`、`web` 不受影响。
 
 ## 目录
 
@@ -66,6 +69,8 @@ code/project/
 │   ├── conversation.py          # 应用：多轮对话，改写追问、沿用上一轮引用的条文（第八章第七节）
 │   ├── query.py                 # 查询理解：对照表补法律用语，以及模型改写、HyDE、分解（第九章第一节）
 │   ├── index_enhancement.py     # 索引增强：模型为每条写说明、子块、父块（第九章第二节）
+│   ├── tools.py                 # 计算工具：经济补偿、年休假工资、延迟以后的退休时间（第九章第三节）
+│   ├── agent.py                 # Agentic RAG 工作流：规划、计算、顺着引用和废止补全、判断资料够不够（第九章第三节）
 │   └── llm.py                   # 调用生成模型
 ├── experiments/                 # 支撑设计决定的对照实验，不属于助手本身
 ├── exercises/                   # 各节练习的参考答案
@@ -74,4 +79,4 @@ code/project/
 └── uv.lock
 ```
 
-数据在仓库根目录的 `data/project/`：`sources.json` 是 19 份文件的名称、效力级别、日期和来源页面，`typical_requests.json` 是项目各节用来展示效果的 5 个典型请求，`eval_set.json` 是 50 题的评测集，`faithfulness_labels.json` 是作者对主方案回答的忠实度标注，`dialogues.json` 是 6 段对话的多轮评测，`glossary.json` 是口语说法和法律用语的对照表，`contexts.jsonl` 是模型读整部法规后为每条写的说明，`laws.jsonl` 是解析出的 807 条记录（一行一条），`raw/` 是下载的原始页面，`laws.db/` 是 Milvus Lite 数据库，`cache/` 是评估时生成的回答和评判结果（后三个都不提交）。来源与许可见 [data/README.md](../../data/README.md)。
+数据在仓库根目录的 `data/project/`：`sources.json` 是 19 份文件的名称、效力级别、日期和来源页面，`typical_requests.json` 是项目各节用来展示效果的 5 个典型请求，`eval_set.json` 是 50 题的评测集，`faithfulness_labels.json` 是作者对主方案回答的忠实度标注，`dialogues.json` 是 6 段对话的多轮评测，`glossary.json` 是口语说法和法律用语的对照表，`contexts.jsonl` 是模型读整部法规后为每条写的说明，`retirement_table.json` 是从延迟退休对照表里抄录的 24 行，`laws.jsonl` 是解析出的 807 条记录（一行一条），`raw/` 是下载的原始页面，`laws.db/` 是 Milvus Lite 数据库，`cache/` 是评估时生成的回答和评判结果（后三个都不提交）。来源与许可见 [data/README.md](../../data/README.md)。

@@ -10,6 +10,7 @@
   evaluate     在评测集的 50 题上跑一遍完整流程，按题型打印检索和生成的成绩（第八章第六节）
   chat         命令行多轮对话：追问会结合前文改写，/new 开始新对话，/exit 退出（第八章第七节）
   web          Gradio 网页界面，多轮对话，默认在 http://127.0.0.1:7860（第八章第七节）
+  agent        用 Agentic RAG 工作流回答一个问题：规划、计算、检索、顺着引用补全、判断资料够不够、生成，列出每一步（第九章第三节）
 """
 
 import argparse
@@ -243,6 +244,22 @@ def open_retriever():
     return retriever if config.QUERY_MODE == "none" else qu.QueryRetriever(retriever, config.QUERY_MODE)
 
 
+def agent(question):
+    if not question:
+        print('请给出问题，如：uv run python main.py agent "我是男职工，1970 年 5 月出生，哪年哪月退休？"')
+        return
+    from modules import agent as ag
+    from modules import generation as gen
+
+    if not (retriever := open_retriever()):
+        return
+    row = ag.Workflow(retriever).run(question)
+    print(f"== {question}（用时 {row['seconds']:.1f} 秒，调用模型 {row['calls']} 次）==")
+    for step in row["steps"]:
+        print(f"  {step}")
+    print(gen.render(row["answer"], [retriever.records[i] for i in row["used"]]))
+
+
 def chat():
     from modules import conversation as cv
 
@@ -331,11 +348,12 @@ def closed_book():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="劳动法问答助手")
     parser.add_argument("command", choices=["fetch", "survey", "closed-book", "build-data", "build-index", "search", "ask",
-                                            "evaluate", "chat", "web"])
-    parser.add_argument("question", nargs="?", help="search、ask 的问题；search 不给问题时检索 5 个典型请求")
+                                            "evaluate", "chat", "web", "agent"])
+    parser.add_argument("question", nargs="?", help="search、ask、agent 的问题；search 不给问题时检索 5 个典型请求")
     parser.add_argument("--rebuild", action="store_true", help="build-index 时删掉旧索引，全部重建")
     args = parser.parse_args()
     commands = {"fetch": fetch, "survey": survey, "closed-book": closed_book, "build-data": build_data,
                 "build-index": lambda: build_index(args.rebuild), "search": lambda: search(args.question),
-                "ask": lambda: ask(args.question), "evaluate": evaluate, "chat": chat, "web": web}
+                "ask": lambda: ask(args.question), "evaluate": evaluate, "chat": chat, "web": web,
+                "agent": lambda: agent(args.question)}
     commands[args.command]()
