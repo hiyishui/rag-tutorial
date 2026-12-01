@@ -84,7 +84,7 @@
 **第七章 进阶范式**
 
 - [x] [第一节 Agentic RAG：让模型自己决定怎么检索](./docs/chapter7/18_agentic_rag.md)（概念型 · 智能体）
-- [ ] 第二节 GraphRAG：用图结构增强检索 · `docs/chapter7/19_graph_rag.md`（概念型 · 图谱）
+- [x] [第二节 GraphRAG：用图结构增强检索](./docs/chapter7/19_graph_rag.md)（概念型 · 图谱）
 
 ### 第三部分 项目实战
 
@@ -246,6 +246,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 第六章第一节：不新增依赖；代码在 `code/C6/`，生成和评判都用 `qwen3:8b`（`temperature=0`、`seed=42`）；评判关闭思考时 82 个回答约 94 秒，`reasoning_effort=medium` 打开思考时约 745 秒，两次运行的评判结果相同；生成的回答缓存在 `data/C6/cache/`（不提交），作者标注所对照的回答存在 `data/C6/faithfulness_labels.json`
 - 第六章第二节：另加 `ragas==0.4.4`（`instructor==1.18.0`、`datasets==5.2.0`、`langchain-community==0.4.2` 等作为依赖安装，`jiter` 由 0.19.0 换成 0.18.0，第五章的脚本复查运行正常）；评判模型 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考），调用结果用 `DiskCacheBackend` 缓存在 `data/C6/cache/ragas_llm/`（不提交）；首次批量评估 37 题三个指标本机 798 秒
 - 第七章第一节：不新增依赖；代码在 `code/C7/`；智能体用 LangChain 的 `create_agent`（`ChatOpenAI` 接 Ollama 的 `qwen3:8b`，`temperature=0`、`seed=42`），工作流用 LangGraph；四种做法的对比结果缓存在 `data/C7/cache/`（不提交）；打开思考的智能体两次运行写出的检索词不同，有资料外数字的题分别是 5 道和 4 道
+- 第七章第二节：另加 `networkx==3.7` 写进 `pyproject.toml`（此前已作为 ragas 和 torch 的依赖安装，版本不变）；代码在 `code/C7/`；实体抽取、社区摘要、map 和 reduce 都用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考），Louvain 用 `seed=42`；实体和社区摘要存在 `data/C7/entities.json`、`data/C7/community_summaries.json`，四种做法的对比和练习 3 的结果缓存在 `data/C7/cache/`（不提交）；对比重跑一次结果相同，社区摘要重写一次有 3/20 段不同
 
 ## 参考资料
 

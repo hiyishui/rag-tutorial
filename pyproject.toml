@@ -14,6 +14,7 @@ dependencies = [
     "langgraph==1.2.24",
     "milvus-lite==3.2.2",
     "modelscope==1.40.3",
+    "networkx==3.7",
     "numpy==2.5.5",
     "onnxruntime==1.32.0",
     "openai==3.60.0",
