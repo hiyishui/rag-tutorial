@@ -14,6 +14,12 @@ cp .env.example .env         # 只有调用模型的命令需要；改用云端�
 
 调用模型的命令需要本机 Ollama 已拉取 `qwen3:8b`，和教程前面各章相同。
 
+电脑开着系统代理（比如 Clash 一类的代理软件设置了系统 HTTP 代理）时，Python 会读到它，连访问本机 Ollama 的请求也绕道代理。代理断开连接时，请求会一直等到超时（OpenAI 客户端默认 600 秒），像是程序卡住了。运行前设置一下，让本机地址不走代理：
+
+```bash
+export NO_PROXY=localhost,127.0.0.1
+```
+
 ## 命令
 
 ```bash
@@ -25,6 +31,7 @@ uv run python main.py build-index  # 把 laws.jsonl 写进 Milvus Lite，建向�
 uv run python main.py search "劳动合同法第三十九条是怎么规定的？"  # 检索一个问题，列出前 5 条
 uv run python main.py search       # 不给问题时，检索 5 个典型请求，标出依据
 uv run python main.py ask "试用期公司可以随便辞退我吗？"  # 回答一个问题，边生成边输出，最后列出引用的法条
+uv run python main.py evaluate     # 在评测集的 50 题上跑一遍完整流程，按题型打印检索和生成的成绩（约 3 分钟）
 ```
 
 `build-data` 读的是 `raw/` 里缓存的页面，要先运行 `fetch`。解析好的 `laws.jsonl` 已随仓库提交，后面各节直接读它，不下载也能运行。
@@ -35,7 +42,9 @@ uv run python main.py ask "试用期公司可以随便辞退我吗？"  # 回答
 
 `ask` 在 `search` 的基础上再调用生成模型（`.env` 里的 `MODEL_NAME`，默认 `qwen3:8b`）。写错条号、只写条号不写法规名这几种情况由程序直接回答，不调用模型。
 
-后面各节会陆续加上评估、Web 界面等命令。
+`evaluate` 读 `data/project/eval_set.json`，回答存在 `data/project/cache/evaluate.json`（不提交）。改动检索或生成以后运行一遍，和改动前的成绩对比。
+
+后面各节会陆续加上 Web 界面等命令。
 
 ## 目录
 
@@ -49,6 +58,7 @@ code/project/
 │   ├── index_construction.py    # 索引构建：检索文字、向量、BM25、增量更新、自查（第八章第三节）
 │   ├── retrieval.py             # 检索：条号直达、混合检索、重排（第八章第四节）
 │   ├── generation.py            # 生成：组织资料、带法条引用的回答、核对引用、拒答（第八章第五节）
+│   ├── evaluation.py            # 评估：评测集、检索和生成的指标、忠实度评判、配对 bootstrap（第八章第六节）
 │   └── llm.py                   # 调用生成模型
 ├── experiments/                 # 支撑设计决定的对照实验，不属于助手本身
 ├── exercises/                   # 各节练习的参考答案
@@ -57,4 +67,4 @@ code/project/
 └── uv.lock
 ```
 
-数据在仓库根目录的 `data/project/`：`sources.json` 是 19 份文件的名称、效力级别、日期和来源页面，`typical_requests.json` 是项目各节用来展示效果的 5 个典型请求，`laws.jsonl` 是解析出的 807 条记录（一行一条），`raw/` 是下载的原始页面，`laws.db/` 是 Milvus Lite 数据库（后两个都不提交）。来源与许可见 [data/README.md](../../data/README.md)。
+数据在仓库根目录的 `data/project/`：`sources.json` 是 19 份文件的名称、效力级别、日期和来源页面，`typical_requests.json` 是项目各节用来展示效果的 5 个典型请求，`eval_set.json` 是 50 题的评测集，`faithfulness_labels.json` 是作者对主方案回答的忠实度标注，`laws.jsonl` 是解析出的 807 条记录（一行一条），`raw/` 是下载的原始页面，`laws.db/` 是 Milvus Lite 数据库，`cache/` 是评估时生成的回答和评判结果（后三个都不提交）。来源与许可见 [data/README.md](../../data/README.md)。

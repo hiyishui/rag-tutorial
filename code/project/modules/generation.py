@@ -20,6 +20,7 @@ SYSTEM = ("你是劳动法问答助手，只能依据<资料>中编了号的法�
           "6. 注意每条资料的适用对象，比如只适用于超龄劳动者的条文，不能用来回答一般劳动者的问题；\n"
           "7. 需要计算的，写出计算过程。")
 CITATION = re.compile(r"\[(\d+)\]")
+MAX_TOKENS = 2048  # 回答最多 2048 个 token：正常的回答不到 300 个；模型偶尔陷入重复、一直写下去时，靠它停下来（第八章第六节）
 BUDGET = 3000  # 资料最多 3000 字：按 Ollama 默认的 4096 个 token 上下文、约 1.6 字 1 个 token 估算，给提示词的其余部分和回答留出余量
 
 
@@ -55,7 +56,8 @@ def messages(question, context, system=SYSTEM):
 def generate(question, context, system=SYSTEM, stream=False):
     """调用生成模型。stream=False 时返回（回答，用量）；stream=True 时返回一个逐段产出文字的生成器。"""
     resp = llm.client.chat.completions.create(model=llm.config.MODEL_NAME, messages=messages(question, context, system),
-                                              temperature=0, seed=llm.config.SEED, stream=stream, **llm.EXTRA)
+                                              temperature=0, seed=llm.config.SEED, max_tokens=MAX_TOKENS, stream=stream,
+                                              **llm.EXTRA)
     if stream:
         return (chunk.choices[0].delta.content or "" for chunk in resp if chunk.choices)
     return resp.choices[0].message.content.strip(), resp.usage

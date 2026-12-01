@@ -17,6 +17,8 @@ TYPICAL = DATA / "typical_requests.json"  # 项目各节反复用来展示效果
 RAW = DATA / "raw"  # 下载的原始页面，不提交
 LAWS = DATA / "laws.jsonl"  # 解析后的条文，一行一条记录，提交到仓库
 INDEX_DB = DATA / "laws.db"  # Milvus Lite 数据库（一个文件夹），build-index 生成，不提交
+EVAL_SET = DATA / "eval_set.json"  # 评测集：50 题，每题标题型、依据条文、关键点和参考答案（第八章第六节）
+CACHE = DATA / "cache"  # 评估时生成的回答和评判结果，再次运行时直接读取，不提交
 
 load_dotenv(PROJECT / ".env")
 OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "http://localhost:11434/v1")

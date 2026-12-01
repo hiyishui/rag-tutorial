@@ -133,15 +133,17 @@ def messages(question, context, system=SYSTEM):
 def generate(question, context, system=SYSTEM, stream=False):
     """调用生成模型。stream=False 时返回（回答，用量）；stream=True 时返回一个逐段产出文字的生成器。"""
     resp = llm.client.chat.completions.create(model=llm.config.MODEL_NAME, messages=messages(question, context, system),
-                                              temperature=0, seed=llm.config.SEED, stream=stream, **llm.EXTRA)
+                                              temperature=0, seed=llm.config.SEED, max_tokens=MAX_TOKENS, stream=stream,
+                                              **llm.EXTRA)
     if stream:
         return (chunk.choices[0].delta.content or "" for chunk in resp if chunk.choices)
     return resp.choices[0].message.content.strip(), resp.usage
 ```
 
 - 资料放在 `<资料>` 标签里，和问题一起作为用户消息。系统提示词可以换，3.4 节用它比较两种措辞。
-- `temperature=0` 加固定的 `seed`：在本机上，同样的提示词和资料重跑，回答一字不差。本节的实验都重跑过，结果完全相同，文中的输出可以复现。这里的“同样”是逐字相同：提示词或资料改一个字，回答就可能整段改写（3.4 节）；换一台机器、换一个版本的 Ollama 或模型，回答也可能不同。
+- `temperature=0` 加固定的 `seed`：在本机上，同样的提示词和资料重跑，回答几乎总是一字不差，本节的实验重跑时结果都相同。但这不是保证：[第六节](../chapter8/25_project_evaluation.md)前后把评测集的 50 题跑了五遍，第 8 题有一遍多了一个空格（3.2 节）。提示词或资料改一个字，回答就可能整段改写（3.4 节）；换一台机器、换一个版本的 Ollama 或模型，回答也可能不同。
 - `llm.EXTRA` 是关闭 qwen3 思考的参数（`reasoning_effort`），第一节介绍过；`.env` 里留空时不传。
+- `max_tokens=MAX_TOKENS` 限制回答最多 2048 个 token。本节的回答最长 272 个，碰不到这个上限；它是[第六节](../chapter8/25_project_evaluation.md)发现模型偶尔陷入重复、一直写下去以后加的。
 - `stream=True` 时，服务把回答分成很多小段（chunk）陆续发回来，函数返回一个生成器，每次交出一段文字。有的小段不带文字（比如最后只带结束标记的一段），`content` 是 `None`，换成空串；`if chunk.choices` 是防御性写法，有的服务会在最后发一个只带用量、没有 `choices` 的小段。不流式时，还返回用量（`usage`），实验靠它统计提示词和回答各有多少个 token。
 
 ### 2.3 核对引用，判断拒答

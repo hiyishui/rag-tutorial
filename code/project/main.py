@@ -7,6 +7,7 @@
   build-index  把 laws.jsonl 写进 Milvus Lite，建向量和 BM25 两路索引；只更新变了的记录，--rebuild 全部重建（第八章第三节）
   search       检索一个问题，列出前 5 条；不给问题时检索 5 个典型请求，标出依据（第八章第四节）
   ask          回答一个问题：检索，再让模型依据检索到的条文作答，边生成边输出，最后核对引用（第八章第五节）
+  evaluate     在评测集的 50 题上跑一遍完整流程，按题型打印检索和生成的成绩（第八章第六节）
 """
 
 import argparse
@@ -211,6 +212,25 @@ def ask(question):
         print(note)
 
 
+def evaluate():
+    from modules import evaluation as ev
+    from modules import retrieval as rt
+
+    items = ev.load_eval_set()
+    retriever = rt.Retriever()
+    if stale := retriever.stale():
+        print(f"索引和 laws.jsonl 有 {len(stale)} 条对不上（如 {stale[0]}），请先运行 uv run python main.py build-index")
+        return
+    problems = ev.check_eval_set(items, retriever.records)
+    print(f"评测集 {len(items)} 题，标注检查" + ("通过" if not problems else "发现问题：\n  " + "\n  ".join(problems)))
+    retriever.rerank("预热", ["劳动法第一条"])  # 先把重排模型加载好，不计入用时
+    rows = [ev.answer_item(retriever, x) for x in items]
+    config.CACHE.mkdir(parents=True, exist_ok=True)
+    (config.CACHE / "evaluate.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"每题平均 {sum(r['seconds'] for r in rows) / len(rows):.1f} 秒（含检索和生成）；回答存在 data/project/cache/evaluate.json\n")
+    ev.report(items, rows, retriever.records)
+
+
 def closed_book():
     from modules import llm  # 只有这个命令要连模型服务
 
@@ -222,11 +242,12 @@ def closed_book():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="劳动法问答助手")
-    parser.add_argument("command", choices=["fetch", "survey", "closed-book", "build-data", "build-index", "search", "ask"])
+    parser.add_argument("command", choices=["fetch", "survey", "closed-book", "build-data", "build-index", "search", "ask",
+                                            "evaluate"])
     parser.add_argument("question", nargs="?", help="search、ask 的问题；search 不给问题时检索 5 个典型请求")
     parser.add_argument("--rebuild", action="store_true", help="build-index 时删掉旧索引，全部重建")
     args = parser.parse_args()
     commands = {"fetch": fetch, "survey": survey, "closed-book": closed_book, "build-data": build_data,
                 "build-index": lambda: build_index(args.rebuild), "search": lambda: search(args.question),
-                "ask": lambda: ask(args.question)}
+                "ask": lambda: ask(args.question), "evaluate": evaluate}
     commands[args.command]()
