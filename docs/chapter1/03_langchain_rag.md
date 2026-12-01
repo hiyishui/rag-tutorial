@@ -294,7 +294,7 @@ LangChain 1.x 删改了大量旧接口，网上的旧教程是最大的“坑”
 |---|---|---|
 | `ModuleNotFoundError: No module named 'langchain.text_splitter'` | 文本切分器已经拆到单独的 `langchain-text-splitters` 包 | `uv add langchain-text-splitters`，改为 `from langchain_text_splitters import ...`；第二章第二节会用到 |
 | `ModuleNotFoundError: No module named 'langchain.chains'` | `RetrievalQA` 等旧链已经移到 `langchain-classic`[^1] | 新代码用 `\|` 组合或 `create_agent`；维护旧代码时 `uv add langchain-classic`，并把导入改成 `langchain_classic.chains` |
-| `ModuleNotFoundError: No module named 'langchain_community'` | 本课没有安装这个包；它已于 2026 年 5 月宣布停止维护，仓库在 6 月归档[^5] | 改用对应的独立集成包，例如 `langchain-openai` |
+| `ModuleNotFoundError: No module named 'langchain_community'` | 第一章到第五章没有安装这个包（第六章第二节安装 RAGAS 时，它作为依赖被装上，之后不再报这个错）；它已于 2026 年 5 月宣布停止维护，仓库在 6 月归档[^5] | 新代码改用对应的独立集成包，例如 `langchain-openai` |
 | `openai.BadRequestError: Error code: 400 - invalid input type` | `OpenAIEmbeddings` 默认发送 token 编号，Ollama 的嵌入接口不接受 | 加上 `check_embedding_ctx_length=False`，见 3.1 |
 
 模型和服务相关的报错，比如连接不上、模型没下载、上下文被截断，和上一节相同，见[上一节](../chapter1/02_minimal_rag.md)第四部分“常见报错与排查”。
