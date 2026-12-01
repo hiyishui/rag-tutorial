@@ -36,6 +36,7 @@ uv run python main.py chat         # 命令行多轮对话：追问会结合前�
 uv run python main.py web          # 网页界面：浏览器打开 http://127.0.0.1:7860 ，按 Ctrl+C 停止
 uv run python main.py agent "我是男职工，1970 年 5 月出生，哪年哪月退休？"  # 用 Agentic RAG 工作流回答，列出每一步
 uv run python main.py graph 劳动合同法第四十一条  # 查引用与废止关系：它引用了谁、被谁引用；不给条文时打印图的概况
+uv run python main.py service "试用期最长能约定多久？"  # 以服务的方式回答：输入检查、答案缓存、输出检查，记下每一步的用时
 ```
 
 `build-data` 读的是 `raw/` 里缓存的页面，要先运行 `fetch`。解析好的 `laws.jsonl` 已随仓库提交，后面各节直接读它，不下载也能运行。
@@ -56,6 +57,8 @@ uv run python main.py graph 劳动合同法第四十一条  # 查引用与废止
 
 `graph` 从 `laws.jsonl` 建一张引用与废止关系图（第九章第四节）：条文是节点，条文里写明的引用、`repealed` 字段记的废止、`note` 字段记的修改是边。给一条条文，列出它引用了哪些、被哪些引用、废止和修改关系，比如“第四十一条被哪些条文引用”，检索答不了，查图就有。只读 `laws.jsonl`，不用模型和索引。
 
+`service` 以服务的方式回答一个问题（第九章第五节）：先做输入检查，拦下要求忽略规则、套取提示词的问题；再查答案缓存 `data/project/cache/answers.sqlite`，同一个问题（去掉空白和句末标点后一字不差）直接返回；没命中才检索、生成，生成用加了一条防注入要求的提示词；最后做输出检查，回答里有提示词原文、没标依据时拦下。每次回答的每一步用时追加到 `data/project/cache/traces.jsonl`。缓存的键里带版本号，`laws.jsonl`、模型、提示词、查询理解的模式任何一样变了，旧答案自动作废。
+
 ## 目录
 
 ```text
@@ -75,6 +78,7 @@ code/project/
 │   ├── tools.py                 # 计算工具：经济补偿、年休假工资、延迟以后的退休时间（第九章第三节）
 │   ├── agent.py                 # Agentic RAG 工作流：规划、计算、顺着引用和废止补全、判断资料够不够（第九章第三节）
 │   ├── graph.py                 # 引用与废止关系图：建图、走一步的邻居、查关系（第九章第四节）
+│   ├── production.py            # 工程化：答案缓存、链路追踪、输入和输出检查（第九章第五节）
 │   └── llm.py                   # 调用生成模型
 ├── experiments/                 # 支撑设计决定的对照实验，不属于助手本身
 ├── exercises/                   # 各节练习的参考答案
@@ -83,4 +87,4 @@ code/project/
 └── uv.lock
 ```
 
-数据在仓库根目录的 `data/project/`：`sources.json` 是 19 份文件的名称、效力级别、日期和来源页面，`typical_requests.json` 是项目各节用来展示效果的 5 个典型请求，`eval_set.json` 是 50 题的评测集，`faithfulness_labels.json` 是作者对主方案回答的忠实度标注，`dialogues.json` 是 6 段对话的多轮评测，`glossary.json` 是口语说法和法律用语的对照表，`contexts.jsonl` 是模型读整部法规后为每条写的说明，`retirement_table.json` 是从延迟退休对照表里抄录的 24 行，`laws.jsonl` 是解析出的 807 条记录（一行一条），`raw/` 是下载的原始页面，`laws.db/` 是 Milvus Lite 数据库，`cache/` 是评估时生成的回答和评判结果（后三个都不提交）。来源与许可见 [data/README.md](../../data/README.md)。
+数据在仓库根目录的 `data/project/`：`sources.json` 是 19 份文件的名称、效力级别、日期和来源页面，`typical_requests.json` 是项目各节用来展示效果的 5 个典型请求，`eval_set.json` 是 50 题的评测集，`faithfulness_labels.json` 是作者对主方案回答的忠实度标注，`dialogues.json` 是 6 段对话的多轮评测，`glossary.json` 是口语说法和法律用语的对照表，`contexts.jsonl` 是模型读整部法规后为每条写的说明，`retirement_table.json` 是从延迟退休对照表里抄录的 24 行，`attacks.json` 是提示注入的 10 道攻击题，`laws.jsonl` 是解析出的 807 条记录（一行一条），`raw/` 是下载的原始页面，`laws.db/` 是 Milvus Lite 数据库，`cache/` 是评估时生成的回答和评判结果（后三个都不提交）。来源与许可见 [data/README.md](../../data/README.md)。

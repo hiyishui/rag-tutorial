@@ -12,6 +12,7 @@
   web          Gradio 网页界面，多轮对话，默认在 http://127.0.0.1:7860（第八章第七节）
   agent        用 Agentic RAG 工作流回答一个问题：规划、计算、检索、顺着引用补全、判断资料够不够、生成，列出每一步（第九章第三节）
   graph        查引用与废止关系图：给一条条文，列出它引用了谁、被谁引用、废止和修改关系；不给时打印图的概况（第九章第四节）
+  service      以服务的方式回答一个问题：输入检查、答案缓存、输出检查，每一步的用时记进 data/project/cache/traces.jsonl（第九章第五节）
 """
 
 import argparse
@@ -278,6 +279,20 @@ def graph(target):
         print("\n".join(gr.describe(links, i)) or "图上没有和它相连的条文")
 
 
+def service(question):
+    if not question:
+        print('请给出问题，如：uv run python main.py service "试用期公司可以随便辞退我吗？"')
+        return
+    from modules import production as pr
+
+    if not (retriever := open_retriever()):
+        return
+    record = pr.Service(retriever, cache=pr.AnswerCache(), trace_path=config.TRACES).answer(question)
+    print(record["answer"])
+    steps = "，".join(f"{s['name']} {s['ms']:.0f}" for s in record["spans"])
+    print(f"\n（{record['outcome']}；共 {record['total_ms']:.0f} 毫秒：{steps}）\n追踪记录 {record['trace_id']} 已写入 {config.TRACES}")
+
+
 def chat():
     from modules import conversation as cv
 
@@ -366,12 +381,13 @@ def closed_book():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="劳动法问答助手")
     parser.add_argument("command", choices=["fetch", "survey", "closed-book", "build-data", "build-index", "search", "ask",
-                                            "evaluate", "chat", "web", "agent", "graph"])
-    parser.add_argument("question", nargs="?", help="search、ask、agent 的问题，graph 的条文；search 不给问题时检索 5 个典型请求")
+                                            "evaluate", "chat", "web", "agent", "graph", "service"])
+    parser.add_argument("question", nargs="?", help="search、ask、agent、service 的问题，graph 的条文；search 不给问题时检索 5 个典型请求")
     parser.add_argument("--rebuild", action="store_true", help="build-index 时删掉旧索引，全部重建")
     args = parser.parse_args()
     commands = {"fetch": fetch, "survey": survey, "closed-book": closed_book, "build-data": build_data,
                 "build-index": lambda: build_index(args.rebuild), "search": lambda: search(args.question),
                 "ask": lambda: ask(args.question), "evaluate": evaluate, "chat": chat, "web": web,
-                "agent": lambda: agent(args.question), "graph": lambda: graph(args.question)}
+                "agent": lambda: agent(args.question), "graph": lambda: graph(args.question),
+                "service": lambda: service(args.question)}
     commands[args.command]()

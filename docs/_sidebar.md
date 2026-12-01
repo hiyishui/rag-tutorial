@@ -39,4 +39,4 @@
   - [第二节 索引优化：上下文增强与父子块](chapter9/28_opt_index.md)
   - [第三节 Agentic RAG：多跳推理、时效判断与计算工具](chapter9/29_opt_agent.md)
   - [第四节 GraphRAG：法条引用与废止关系图谱](chapter9/30_opt_graph.md)
-  - 第五节 工程化：缓存、可观测性与安全防护（选修）
+  - [第五节 工程化：缓存、可观测性与安全防护（选修）](chapter9/31_opt_production.md)

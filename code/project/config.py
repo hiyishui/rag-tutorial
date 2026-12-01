@@ -23,6 +23,9 @@ DIALOGUES = DATA / "dialogues.json"  # 多轮对话评测：6 段对话、12 个
 GLOSSARY = DATA / "glossary.json"  # 口语说法和法律用语的对照表（第九章第一节）
 CONTEXTS = DATA / "contexts.jsonl"  # 模型读整部法规后为每条写的说明，一条一行（第九章第二节）
 RETIREMENT_TABLE = DATA / "retirement_table.json"  # 从延迟退休对照表里抄录的 24 行，核对退休时间工具（第九章第三节）
+ANSWERS = CACHE / "answers.sqlite"  # 答案缓存（第九章第五节），不提交
+TRACES = CACHE / "traces.jsonl"  # 链路追踪记录，一次回答一行（第九章第五节），不提交
+ATTACKS = DATA / "attacks.json"  # 提示注入的攻击题，作者编写（第九章第五节）
 
 load_dotenv(PROJECT / ".env")
 OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "http://localhost:11434/v1")
