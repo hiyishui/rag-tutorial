@@ -79,7 +79,7 @@
 **第六章 评估**
 
 - [x] [第一节 RAG 评估：评测集与指标](./docs/chapter6/16_evaluation.md)（方法型 · 评估）
-- [ ] 第二节 RAGAS 自动化评估上手 · `docs/chapter6/17_ragas.md`（上手型 · 评估）
+- [x] [第二节 RAGAS 自动化评估上手](./docs/chapter6/17_ragas.md)（上手型 · 评估）
 
 **第七章 进阶范式**
 
@@ -244,6 +244,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 第五章第一节：不新增依赖；代码在 `code/C5/`，复用第四章的检索代码；生成用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考模式），流式输出用 OpenAI 客户端的 `stream=True` 和 LangChain 的 `stream`
 - 第五章第二节：`langgraph==1.2.24` 写进 `pyproject.toml`（第一章第三节已作为依赖安装，版本不变）；追问改写和生成用 `qwen3:8b`；多轮对话里前一轮回答的细微差别会进入历史，长对话各轮的 token 数每次运行略有出入
 - 第六章第一节：不新增依赖；代码在 `code/C6/`，生成和评判都用 `qwen3:8b`（`temperature=0`、`seed=42`）；评判关闭思考时 82 个回答约 94 秒，`reasoning_effort=medium` 打开思考时约 745 秒，两次运行的评判结果相同；生成的回答缓存在 `data/C6/cache/`（不提交），作者标注所对照的回答存在 `data/C6/faithfulness_labels.json`
+- 第六章第二节：另加 `ragas==0.4.4`（`instructor==1.18.0`、`datasets==5.2.0`、`langchain-community==0.4.2` 等作为依赖安装，`jiter` 由 0.19.0 换成 0.18.0，第五章的脚本复查运行正常）；评判模型 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考），调用结果用 `DiskCacheBackend` 缓存在 `data/C6/cache/ragas_llm/`（不提交）；首次批量评估 37 题三个指标本机 798 秒
 
 ## 参考资料
 
