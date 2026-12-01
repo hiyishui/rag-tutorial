@@ -21,6 +21,7 @@ EVAL_SET = DATA / "eval_set.json"  # 评测集：50 题，每题标题型、依�
 CACHE = DATA / "cache"  # 评估时生成的回答和评判结果，再次运行时直接读取，不提交
 DIALOGUES = DATA / "dialogues.json"  # 多轮对话评测：6 段对话、12 个追问（第八章第七节）
 GLOSSARY = DATA / "glossary.json"  # 口语说法和法律用语的对照表（第九章第一节）
+CONTEXTS = DATA / "contexts.jsonl"  # 模型读整部法规后为每条写的说明，一条一行（第九章第二节）
 
 load_dotenv(PROJECT / ".env")
 OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "http://localhost:11434/v1")

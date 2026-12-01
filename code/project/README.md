@@ -65,6 +65,7 @@ code/project/
 │   ├── evaluation.py            # 评估：评测集、检索和生成的指标、忠实度评判、配对 bootstrap（第八章第六节）
 │   ├── conversation.py          # 应用：多轮对话，改写追问、沿用上一轮引用的条文（第八章第七节）
 │   ├── query.py                 # 查询理解：对照表补法律用语，以及模型改写、HyDE、分解（第九章第一节）
+│   ├── index_enhancement.py     # 索引增强：模型为每条写说明、子块、父块（第九章第二节）
 │   └── llm.py                   # 调用生成模型
 ├── experiments/                 # 支撑设计决定的对照实验，不属于助手本身
 ├── exercises/                   # 各节练习的参考答案
@@ -73,4 +74,4 @@ code/project/
 └── uv.lock
 ```
 
-数据在仓库根目录的 `data/project/`：`sources.json` 是 19 份文件的名称、效力级别、日期和来源页面，`typical_requests.json` 是项目各节用来展示效果的 5 个典型请求，`eval_set.json` 是 50 题的评测集，`faithfulness_labels.json` 是作者对主方案回答的忠实度标注，`dialogues.json` 是 6 段对话的多轮评测，`glossary.json` 是口语说法和法律用语的对照表，`laws.jsonl` 是解析出的 807 条记录（一行一条），`raw/` 是下载的原始页面，`laws.db/` 是 Milvus Lite 数据库，`cache/` 是评估时生成的回答和评判结果（后三个都不提交）。来源与许可见 [data/README.md](../../data/README.md)。
+数据在仓库根目录的 `data/project/`：`sources.json` 是 19 份文件的名称、效力级别、日期和来源页面，`typical_requests.json` 是项目各节用来展示效果的 5 个典型请求，`eval_set.json` 是 50 题的评测集，`faithfulness_labels.json` 是作者对主方案回答的忠实度标注，`dialogues.json` 是 6 段对话的多轮评测，`glossary.json` 是口语说法和法律用语的对照表，`contexts.jsonl` 是模型读整部法规后为每条写的说明，`laws.jsonl` 是解析出的 807 条记录（一行一条），`raw/` 是下载的原始页面，`laws.db/` 是 Milvus Lite 数据库，`cache/` 是评估时生成的回答和评判结果（后三个都不提交）。来源与许可见 [data/README.md](../../data/README.md)。
