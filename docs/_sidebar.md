@@ -21,7 +21,7 @@
   - [第一节 生成：上下文组织、引用溯源与拒答](chapter5/14_generation.md)
   - [第二节 多轮对话 RAG](chapter5/15_conversational_rag.md)
 - 第六章 评估
-  - 第一节 RAG 评估：评测集与指标
+  - [第一节 RAG 评估：评测集与指标](chapter6/16_evaluation.md)
   - 第二节 RAGAS 自动化评估上手
 - 第七章 进阶范式
   - 第一节 Agentic RAG：让模型自己决定怎么检索

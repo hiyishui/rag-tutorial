@@ -32,3 +32,6 @@ data/project/raw/
 
 # 第二章示例下载的网页、OCR 中间结果（运行时生成，见 data/README.md）
 data/C2/cache/
+
+# 第六章示例生成的回答缓存（运行时生成）
+data/C6/cache/
