@@ -11,6 +11,7 @@ dependencies = [
     "langchain-milvus==0.4.0",
     "langchain-openai==1.8.5",
     "langchain-text-splitters==1.2.0",
+    "langgraph==1.2.24",
     "milvus-lite==3.2.2",
     "modelscope==1.40.3",
     "numpy==2.5.5",

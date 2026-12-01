@@ -19,7 +19,7 @@
   - [第五节 高级索引：父子块、上下文增强与多表示索引](chapter4/13_advanced_indexing.md)
 - 第五章 生成与对话
   - [第一节 生成：上下文组织、引用溯源与拒答](chapter5/14_generation.md)
-  - 第二节 多轮对话 RAG
+  - [第二节 多轮对话 RAG](chapter5/15_conversational_rag.md)
 - 第六章 评估
   - 第一节 RAG 评估：评测集与指标
   - 第二节 RAGAS 自动化评估上手
