@@ -11,6 +11,7 @@
   chat         命令行多轮对话：追问会结合前文改写，/new 开始新对话，/exit 退出（第八章第七节）
   web          Gradio 网页界面，多轮对话，默认在 http://127.0.0.1:7860（第八章第七节）
   agent        用 Agentic RAG 工作流回答一个问题：规划、计算、检索、顺着引用补全、判断资料够不够、生成，列出每一步（第九章第三节）
+  graph        查引用与废止关系图：给一条条文，列出它引用了谁、被谁引用、废止和修改关系；不给时打印图的概况（第九章第四节）
 """
 
 import argparse
@@ -260,6 +261,23 @@ def agent(question):
     print(gen.render(row["answer"], [retriever.records[i] for i in row["used"]]))
 
 
+def graph(target):
+    from modules import graph as gr
+    from modules import index_construction as ic
+
+    records = {r["id"]: r for r in ic.load_records()}
+    links = gr.build(records)
+    if not target:
+        print("\n".join(gr.summary(links)))
+        return
+    if not (ids := gr.find(target, records)):
+        print(f"认不出“{target}”，请写法规名和条号，如：uv run python main.py graph 劳动合同法第四十一条")
+        return
+    for i in ids:
+        print(f"== {i} ==")
+        print("\n".join(gr.describe(links, i)) or "图上没有和它相连的条文")
+
+
 def chat():
     from modules import conversation as cv
 
@@ -348,12 +366,12 @@ def closed_book():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="劳动法问答助手")
     parser.add_argument("command", choices=["fetch", "survey", "closed-book", "build-data", "build-index", "search", "ask",
-                                            "evaluate", "chat", "web", "agent"])
-    parser.add_argument("question", nargs="?", help="search、ask、agent 的问题；search 不给问题时检索 5 个典型请求")
+                                            "evaluate", "chat", "web", "agent", "graph"])
+    parser.add_argument("question", nargs="?", help="search、ask、agent 的问题，graph 的条文；search 不给问题时检索 5 个典型请求")
     parser.add_argument("--rebuild", action="store_true", help="build-index 时删掉旧索引，全部重建")
     args = parser.parse_args()
     commands = {"fetch": fetch, "survey": survey, "closed-book": closed_book, "build-data": build_data,
                 "build-index": lambda: build_index(args.rebuild), "search": lambda: search(args.question),
                 "ask": lambda: ask(args.question), "evaluate": evaluate, "chat": chat, "web": web,
-                "agent": lambda: agent(args.question)}
+                "agent": lambda: agent(args.question), "graph": lambda: graph(args.question)}
     commands[args.command]()

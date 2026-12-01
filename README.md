@@ -105,7 +105,7 @@
 - [x] [第一节 查询理解优化：口语改写与问题分解](./docs/chapter9/27_opt_query.md)（项目型 · 查询理解）
 - [x] [第二节 索引优化：上下文增强与父子块](./docs/chapter9/28_opt_index.md)（项目型 · 索引增强）
 - [x] [第三节 Agentic RAG：多跳推理、时效判断与计算工具](./docs/chapter9/29_opt_agent.md)（项目型 · 智能体）
-- [ ] 第四节 GraphRAG：法条引用与废止关系图谱 · `docs/chapter9/30_opt_graph.md`（项目型 · 图谱）
+- [x] [第四节 GraphRAG：法条引用与废止关系图谱](./docs/chapter9/30_opt_graph.md)（项目型 · 图谱）
 - [ ] 第五节 工程化：缓存、可观测性与安全防护（选修） · `docs/chapter9/31_opt_production.md`（项目型 · 工程化）
 
 ## 综合项目设计
@@ -257,6 +257,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 第九章第一节：综合项目没有新增依赖；改写、HyDE、分解和“模型写的用语”都用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考，输出上限 300 个 token），平均每题 0.6、1.4、0.7 秒，结果缓存在 `data/project/cache/27_transforms.json`；对照表 `data/project/glossary.json` 由作者编写（15 个法律用语、22 种口语说法），写好后在第六章评测集的 36 题上检验，没有再改；`config.QUERY_MODE` 默认 `"none"`，第八章各节的输出都是这样得到的
 - 第九章第二节：综合项目没有新增依赖；说明由 `qwen3:8b` 读整部法规后生成（`temperature=0`、`seed=42`，关闭思考，用 Ollama 自己的接口把窗口调到 16384），同一部法规的条文连着生成，复用相同的提示词开头，807 条共 30 分钟，每条中位数 2.1 秒，存在 `data/project/contexts.jsonl`；三个对比索引建在 `data/project/cache/28_*.db`（不提交），不影响主索引；父块实验的窗口为 8192，每题约 13 秒
 - 第九章第三节：综合项目新增 `langgraph==1.2.24`（`langchain-core==1.8.5` 等作为依赖安装，与根目录相同）；规划、判断、生成都用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考），规划和判断的输出用 JSON Schema 约束；工作流每题调用 3 次模型，平均 8.3 秒；退休时间工具的规则按延迟退休办法所附的对照表核对，作者抄录的 24 行存在 `data/project/retirement_table.json`；助手的默认做法不变，工作流由 `main.py agent` 调用
+- 第九章第四节：综合项目新增 `networkx==3.7`（此前已作为 torch 的依赖安装，与根目录相同）；引用与废止关系图由 `modules/graph.py` 从 `laws.jsonl` 建，不到 1 秒，不存文件；两种补条文的做法各生成 50 个回答，生成同第八章第五节，缓存在 `data/project/cache/30_*.json`；助手的默认做法不变，`main.py graph` 查关系
 
 ## 参考资料
 
