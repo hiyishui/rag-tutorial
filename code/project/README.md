@@ -1,6 +1,6 @@
 # 劳动法问答助手
 
-《RAG 从入门到进阶》第三、四部分的综合项目：只依据官方发布的法规原文回答劳动问题，每个结论标出具体法条，查不到依据时明确说不知道，并能识别已经废止或被新规替代的条款。设计和讲解见[第八章第一节 项目背景与架构](../../docs/chapter8/20_project_architecture.md)。
+《RAG 从入门到进阶》第三、四部分的综合项目：只依据官方发布的法规原文回答劳动问题，每个结论标出具体法条，查不到依据时明确说不知道，并能识别已经废止或被新规替代的条款。设计和讲解见[第八章第一节 项目背景与架构](../../docs/chapter8/20_project_architecture.md)和之后各节。
 
 ## 环境
 
@@ -17,10 +17,13 @@ cp .env.example .env         # 只有调用模型的命令需要；改用云端�
 ## 命令
 
 ```bash
-uv run python main.py fetch        # 下载 18 份文件的 19 个官方页面，缓存到 data/project/raw/（约 25 秒）
+uv run python main.py fetch        # 下载 19 份文件的 20 个官方页面，缓存到 data/project/raw/（约 25 秒）
 uv run python main.py survey       # 概览语料：每份文件的正文容器、条数、条号写法、章节层级和字数
 uv run python main.py closed-book  # 不检索，直接把 5 个典型请求交给模型（约 1.5 分钟）
+uv run python main.py build-data   # 按条解析全部页面，检查通过后写入 data/project/laws.jsonl（不到 1 秒）
 ```
+
+`build-data` 读的是 `raw/` 里缓存的页面，要先运行 `fetch`。解析好的 `laws.jsonl` 已随仓库提交，后面各节直接读它，不下载也能运行。
 
 后面各节会陆续加上建库、问答、评估和 Web 界面等命令。
 
@@ -31,7 +34,8 @@ code/project/
 ├── main.py                      # 命令行入口
 ├── config.py                    # 集中配置：路径、模型服务、下载参数
 ├── modules/
-│   ├── data_preparation.py      # 数据准备：获取页面、定位正文、概览（第八章第一节）；按条解析与元数据（第八章第二节）
+│   ├── data_preparation.py      # 数据准备：获取页面、定位正文、概览（第八章第一节）
+│   ├── law_parser.py            # 数据准备（续）：按条解析、合并修正、标注废止、检查（第八章第二节）
 │   └── llm.py                   # 调用生成模型
 ├── exercises/                   # 各节练习的参考答案
 ├── .env.example
@@ -39,4 +43,4 @@ code/project/
 └── uv.lock
 ```
 
-数据在仓库根目录的 `data/project/`：`sources.json` 是 19 份文件的名称、效力级别、日期和来源页面，`typical_requests.json` 是项目各节用来展示效果的 5 个典型请求，`raw/` 是下载的原始页面（不提交）。来源与许可见 [data/README.md](../../data/README.md)。
+数据在仓库根目录的 `data/project/`：`sources.json` 是 19 份文件的名称、效力级别、日期和来源页面，`typical_requests.json` 是项目各节用来展示效果的 5 个典型请求，`laws.jsonl` 是解析出的 807 条记录（一行一条），`raw/` 是下载的原始页面（不提交）。来源与许可见 [data/README.md](../../data/README.md)。

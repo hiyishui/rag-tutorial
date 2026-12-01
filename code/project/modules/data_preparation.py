@@ -1,4 +1,4 @@
-"""数据准备模块：获取官方页面、定位正文、概览语料（第八章第一节）。按条解析、清洗和元数据在第八章第二节加上。
+"""数据准备模块：获取官方页面、定位正文、概览语料（第八章第一节）。按条解析、清洗和元数据见 law_parser.py（第八章第二节）。
 
 页面只下载一次，缓存在 data/project/raw/；遵守各站点的 robots.txt，两次请求之间至少间隔 1 秒。
 """
@@ -15,6 +15,7 @@ from collections import Counter
 from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
+from pypdf import PdfReader
 
 import config
 
@@ -28,7 +29,9 @@ CN = "零一二三四五六七八九十百"
 ARTICLE = re.compile(rf"^第([{CN}]+)条(\s*)(.*)$")  # 三种写法：“第X条 正文”“第X条”单独一行“第X条正文”
 HEADING = re.compile(rf"^第[{CN}]+\s*([编章节])")
 STOP = re.compile(r"^(附件|附录|来源：|责任编辑|相关链接)")  # 条文到这里结束，后面是附件、附录或页脚
-EXTRAS = {"公布令": r"国务院令|主席令", "修改决定": r"作如下修改", "新闻电头或新闻稿": r"新华社|新闻发布会",
+PAGE_NUMBER = re.compile(r"^\s*-\s*\d+\s*-\s*$")  # PDF 每页底部的“- 1 -”
+EXTRAS = {"公布令": r"^中华人民共和国(国务院令|主席令)",  # 只认单独一行的令头，题注里的“国务院令第146号发布”不算
+          "修改决定": r"作如下修改", "新闻电头或新闻稿": r"新华社|新闻发布会",
           "附件或附录": r"^(附件|附录)", "页脚": r"^(来源：|责任编辑|相关链接)"}
 
 
@@ -37,8 +40,8 @@ def load_sources():
 
 
 def raw_path(source, k):
-    """第 k 个页面（从 0 数）的缓存文件，如 data/project/raw/02_1.html 是劳动合同法的 2012 年修改决定。"""
-    return config.RAW / f"{source['id']:02d}_{k}.html"
+    """第 k 个页面（从 0 数）的缓存文件，如 data/project/raw/02_1.html 是劳动合同法的 2012 年修改决定；PDF 存成 .pdf。"""
+    return config.RAW / f"{source['id']:02d}_{k}.{source['pages'][k].get('format', 'html')}"
 
 
 def _get(url):
@@ -96,8 +99,10 @@ def page_lines(path):
     """从缓存的页面里找到正文容器，返回（用的是哪个容器，非空的各行文字）。全角空格换成普通空格。
 
     只在块级标签和 <br> 处换行：有的页面一段一个 <p>，有的用 <br> 分行，条号还可能包在 <strong> 这类行内标签里，
-    get_text("\\n") 会在每个标签处都断行，逐个取 <p> 又会把 <br> 分开的几条粘在一起。
+    get_text("\\n") 会在每个标签处都断行，逐个取 <p> 又会把 <br> 分开的几条粘在一起。PDF 交给 pdf_lines()。
     """
+    if path.suffix == ".pdf":
+        return "PDF", pdf_lines(path)
     soup = BeautifulSoup(path.read_bytes(), "html.parser")
     for selector in CONTAINERS:
         container = soup.select_one(selector)
@@ -110,6 +115,23 @@ def page_lines(path):
             lines = (line.replace("\u3000", " ").strip() for line in container.get_text().splitlines())
             return selector, [re.sub(r"\s+", " ", line) for line in lines if line.strip()]
     raise ValueError(f"{path.name} 里找不到正文容器，可能是网站改版了")
+
+
+def pdf_lines(path):
+    """PDF 按版面提取文字，再把折行接回段落：pypdf 的 layout 模式保留了缩进，段落第一行前面有空格，折行没有。
+
+    去掉页码行；法规正文里的半角空格没有含义（多是数字两侧的排版空格），一律删掉；半角括号换成全角。
+    """
+    paragraphs = []
+    for page in PdfReader(path).pages:
+        for line in page.extract_text(extraction_mode="layout").splitlines():
+            if not line.strip() or PAGE_NUMBER.match(line):
+                continue
+            if line.startswith(" ") or not paragraphs:
+                paragraphs.append(line)
+            else:
+                paragraphs[-1] += line
+    return [p.replace(" ", "").replace("\u3000", " ").replace("(", "（").replace(")", "）").strip() for p in paragraphs]
 
 
 def cn_number(text):
@@ -149,12 +171,14 @@ def article_style(m):
 
 def survey(source):
     """概览一份文件的主页面：用的容器、页面里除条文外还有什么、条数、编号是否连续、条文写法、章节层级和字数。"""
-    selector, lines = page_lines(raw_path(source, 0))
+    path = raw_path(source, 0)
+    selector, lines = page_lines(path)
     articles = split_articles(lines)
     numbers = [n for n, _ in articles]
     extras = [name for name, pattern in EXTRAS.items() if any(re.search(pattern, line) for line in lines)]
-    if images := len(BeautifulSoup(raw_path(source, 0).read_bytes(), "html.parser").select_one(selector).find_all("img")):
-        extras.append(f"图片 {images} 张")
+    if path.suffix != ".pdf":  # PDF 没有网页标签，不数图片
+        if images := len(BeautifulSoup(path.read_bytes(), "html.parser").select_one(selector).find_all("img")):
+            extras.append(f"图片 {images} 张")
     return {"selector": selector, "articles": articles, "continuous": numbers == list(range(1, len(numbers) + 1)),
             "styles": Counter(article_style(m) for line in lines if (m := ARTICLE.match(line))),
             "levels": sorted({m.group(1) for line in lines if (m := HEADING.match(line))}, key="编章节".index),
@@ -166,6 +190,7 @@ def length_stats(lengths):
     return statistics.median(lengths), statistics.quantiles(lengths, n=10)[-1], max(lengths)
 
 
-def pad(text, width):
-    """按显示宽度补空格：汉字和全角标点占两格。"""
-    return text + " " * max(0, width - sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in text))
+def pad(text, width, right=False):
+    """按显示宽度补空格：汉字和全角标点占两格。right=True 时空格补在左边，即右对齐。"""
+    fill = " " * max(0, width - sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in text))
+    return fill + text if right else text + fill

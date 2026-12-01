@@ -15,6 +15,7 @@ DATA = ROOT / "data" / "project"
 SOURCES = DATA / "sources.json"  # 19 份文件的名称、效力级别、日期和来源页面
 TYPICAL = DATA / "typical_requests.json"  # 项目各节反复用来展示效果的 5 个典型请求
 RAW = DATA / "raw"  # 下载的原始页面，不提交
+LAWS = DATA / "laws.jsonl"  # 解析后的条文，一行一条记录，提交到仓库
 
 load_dotenv(PROJECT / ".env")
 OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "http://localhost:11434/v1")

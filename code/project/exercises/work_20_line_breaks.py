@@ -39,9 +39,9 @@ def summary(lines):
 if __name__ == "__main__":
     print(f"{'#':>2} {dp.pad('简称', 24)}{dp.pad('A get_text(换行)', 34)}{dp.pad('B 逐个取 <p>', 26)}C 块级换行")
     for source in dp.load_sources():
-        if not source["pages"]:
+        path = dp.raw_path(source, 0) if source["pages"] else None
+        if path is None or path.suffix == ".pdf":  # 第 10 份是 PDF（第八章第二节补上的来源），不是 HTML，不参加比较
             continue
-        path = dp.raw_path(source, 0)
         results = [summary(by_get_text(path)), summary(by_p(path)), summary(dp.page_lines(path)[1])]
         if len(set(results)) > 1:  # 只列三种方式结果不同的文件
             print(f"{source['id']:>2} {dp.pad(source['short'], 24)}{dp.pad(results[0], 34)}{dp.pad(results[1], 26)}{results[2]}")
