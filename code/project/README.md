@@ -32,6 +32,8 @@ uv run python main.py search "劳动合同法第三十九条是怎么规定的�
 uv run python main.py search       # 不给问题时，检索 5 个典型请求，标出依据
 uv run python main.py ask "试用期公司可以随便辞退我吗？"  # 回答一个问题，边生成边输出，最后列出引用的法条
 uv run python main.py evaluate     # 在评测集的 50 题上跑一遍完整流程，按题型打印检索和生成的成绩（约 3 分钟）
+uv run python main.py chat         # 命令行多轮对话：追问会结合前文改写，/new 开始新对话，/exit 退出
+uv run python main.py web          # 网页界面：浏览器打开 http://127.0.0.1:7860 ，按 Ctrl+C 停止
 ```
 
 `build-data` 读的是 `raw/` 里缓存的页面，要先运行 `fetch`。解析好的 `laws.jsonl` 已随仓库提交，后面各节直接读它，不下载也能运行。
@@ -44,14 +46,14 @@ uv run python main.py evaluate     # 在评测集的 50 题上跑一遍完整流
 
 `evaluate` 读 `data/project/eval_set.json`，回答存在 `data/project/cache/evaluate.json`（不提交）。改动检索或生成以后运行一遍，和改动前的成绩对比。
 
-后面各节会陆续加上 Web 界面等命令。
+`chat` 和 `web` 在 `ask` 的基础上支持多轮对话：追问先结合上一轮改写成完整的问题再检索，改写过的会先说明按什么问题检索。`chat` 也能用管道输入，一行一个问题，比如 `printf '试用期最长能约定多久？\n这期间工资最低多少？\n' | uv run python main.py chat`。`web` 用 Gradio 做界面，每个打开页面的人各有一段对话，刷新页面就重新开始；地址和端口在 `config.py` 的 `WEB_HOST`、`WEB_PORT` 里改。界面没有登录，只适合在本机使用。
 
 ## 目录
 
 ```text
 code/project/
 ├── main.py                      # 命令行入口
-├── config.py                    # 集中配置：路径、模型服务、下载参数
+├── config.py                    # 集中配置：路径、模型服务、下载参数、网页界面
 ├── modules/
 │   ├── data_preparation.py      # 数据准备：获取页面、定位正文、概览（第八章第一节）
 │   ├── law_parser.py            # 数据准备（续）：按条解析、合并修正、标注废止、检查（第八章第二节）
@@ -59,6 +61,7 @@ code/project/
 │   ├── retrieval.py             # 检索：条号直达、混合检索、重排（第八章第四节）
 │   ├── generation.py            # 生成：组织资料、带法条引用的回答、核对引用、拒答（第八章第五节）
 │   ├── evaluation.py            # 评估：评测集、检索和生成的指标、忠实度评判、配对 bootstrap（第八章第六节）
+│   ├── conversation.py          # 应用：多轮对话，改写追问、沿用上一轮引用的条文（第八章第七节）
 │   └── llm.py                   # 调用生成模型
 ├── experiments/                 # 支撑设计决定的对照实验，不属于助手本身
 ├── exercises/                   # 各节练习的参考答案
@@ -67,4 +70,4 @@ code/project/
 └── uv.lock
 ```
 
-数据在仓库根目录的 `data/project/`：`sources.json` 是 19 份文件的名称、效力级别、日期和来源页面，`typical_requests.json` 是项目各节用来展示效果的 5 个典型请求，`eval_set.json` 是 50 题的评测集，`faithfulness_labels.json` 是作者对主方案回答的忠实度标注，`laws.jsonl` 是解析出的 807 条记录（一行一条），`raw/` 是下载的原始页面，`laws.db/` 是 Milvus Lite 数据库，`cache/` 是评估时生成的回答和评判结果（后三个都不提交）。来源与许可见 [data/README.md](../../data/README.md)。
+数据在仓库根目录的 `data/project/`：`sources.json` 是 19 份文件的名称、效力级别、日期和来源页面，`typical_requests.json` 是项目各节用来展示效果的 5 个典型请求，`eval_set.json` 是 50 题的评测集，`faithfulness_labels.json` 是作者对主方案回答的忠实度标注，`dialogues.json` 是 6 段对话的多轮评测，`laws.jsonl` 是解析出的 807 条记录（一行一条），`raw/` 是下载的原始页面，`laws.db/` 是 Milvus Lite 数据库，`cache/` 是评估时生成的回答和评判结果（后三个都不提交）。来源与许可见 [data/README.md](../../data/README.md)。

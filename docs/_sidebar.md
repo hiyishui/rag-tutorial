@@ -33,7 +33,7 @@
   - [第四节 检索：条号直达、混合检索与重排](chapter8/23_project_retrieval.md)
   - [第五节 生成：带法条引用的回答与拒答](chapter8/24_project_generation.md)
   - [第六节 评估：评测集、指标与基线对比](chapter8/25_project_evaluation.md)
-  - 第七节 系统整合：命令行、Web 界面与多轮对话
+  - [第七节 系统整合：命令行、Web 界面与多轮对话](chapter8/26_project_app.md)
 - 第九章 优化篇：让助手更准、更可靠
   - 第一节 查询理解优化：口语改写与问题分解
   - 第二节 索引优化：上下文增强与父子块

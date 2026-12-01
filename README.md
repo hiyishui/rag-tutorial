@@ -96,7 +96,7 @@
 - [x] [第四节 检索：条号直达、混合检索与重排](./docs/chapter8/23_project_retrieval.md)（项目型 · 检索）
 - [x] [第五节 生成：带法条引用的回答与拒答](./docs/chapter8/24_project_generation.md)（项目型 · 生成）
 - [x] [第六节 评估：评测集、指标与基线对比](./docs/chapter8/25_project_evaluation.md)（项目型 · 评估）
-- [ ] 第七节 系统整合：命令行、Web 界面与多轮对话 · `docs/chapter8/26_project_app.md`（项目型 · 应用）
+- [x] [第七节 系统整合：命令行、Web 界面与多轮对话](./docs/chapter8/26_project_app.md)（项目型 · 应用）
 
 ### 第四部分 优化篇
 
@@ -253,6 +253,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 第八章第四节：综合项目新增 `sentence-transformers==6.3.0`、`modelscope==1.40.3`（`torch==2.15.0`、`transformers==5.24.1` 等作为依赖安装，与根目录相同）；重排模型 `BAAI/bge-reranker-v2-m3` 在 Apple 芯片的 GPU（MPS）上运行，20 条候选约 0.6 秒，每启动一次命令要重新加载模型（本机 6–25 秒）；典型请求的 12 条依据，前 5 条找到 6 条
 - 第八章第五节：综合项目没有新增依赖；生成用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考），本机 Ollama 的上下文窗口为默认的 4096；19 个问题平均每题约 3 秒（含检索），提示词 310–1140 个 token；同样的提示词和资料重跑，回答几乎总是一字不差（第八章第六节前后跑了五遍评测集，有一遍 1 个回答多了一个空格）
 - 第八章第六节：综合项目没有新增依赖；评测集 50 题，`main.py evaluate` 每题约 4 秒；`25_generation.py` 第一次运行约 41 分钟，其中整部法律用 Ollama 的 `/api/chat` 把窗口调到 16384，模型占用从 5.1 GB 涨到 7.0 GB；`25_faithfulness.py` 约 25 分钟，评判的窗口为 8192；取 10 条时有一题陷入重复，`generate` 因此加了 `max_tokens=2048`；本机开着系统代理，运行前要设 `NO_PROXY=localhost,127.0.0.1`；练习 3 在根目录环境用 `ragas==0.4.4`，输出上限调到 2048，约 7 分钟
+- 第八章第七节：综合项目新增 `gradio==6.32.0`（`gradio-client==2.7.2`、`fastapi==0.165.0`、`uvicorn==0.55.0`、`httpx==0.29.0` 等作为依赖安装）；追问改写和生成用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考，改写的输出上限 200 个 token）；多轮评测 6 段对话、12 个追问，`26_dialogues.py` 第一次运行约 5 分钟；网页用 `gradio_client` 测试，流式显示的时间每次运行略有不同；截图用 Playwright 在临时环境里驱动本机的 Chrome，不属于项目依赖
 
 ## 参考资料
 

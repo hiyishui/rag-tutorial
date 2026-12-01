@@ -5,6 +5,7 @@ description = "劳动法问答助手：《RAG 从入门到进阶》的综合项�
 requires-python = ">=3.12"
 dependencies = [
     "beautifulsoup4==4.15.0",
+    "gradio==6.32.0",
     "jieba==0.42.1",
     "milvus-lite==3.2.2",
     "modelscope==1.40.3",

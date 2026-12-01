@@ -8,11 +8,14 @@
   search       检索一个问题，列出前 5 条；不给问题时检索 5 个典型请求，标出依据（第八章第四节）
   ask          回答一个问题：检索，再让模型依据检索到的条文作答，边生成边输出，最后核对引用（第八章第五节）
   evaluate     在评测集的 50 题上跑一遍完整流程，按题型打印检索和生成的成绩（第八章第六节）
+  chat         命令行多轮对话：追问会结合前文改写，/new 开始新对话，/exit 退出（第八章第七节）
+  web          Gradio 网页界面，多轮对话，默认在 http://127.0.0.1:7860（第八章第七节）
 """
 
 import argparse
 import json
 import re
+import sys
 import time
 
 import config
@@ -231,6 +234,93 @@ def evaluate():
     ev.report(items, rows, retriever.records)
 
 
+def open_retriever():
+    """打开检索器；索引和 laws.jsonl 对不上时提示先建索引，返回 None。"""
+    from modules import retrieval as rt
+
+    retriever = rt.Retriever()
+    if stale := retriever.stale():
+        print(f"索引和 laws.jsonl 有 {len(stale)} 条对不上（如 {stale[0]}），请先运行 uv run python main.py build-index")
+        return None
+    return retriever
+
+
+def chat():
+    from modules import conversation as cv
+
+    if not (retriever := open_retriever()):
+        return
+    conv = cv.Conversation(retriever)
+    print("劳动法问答助手：输入问题后回车；/new 开始新对话，/exit 退出")
+    while True:
+        try:
+            question = input("\n你：").strip()
+        except EOFError:  # 用管道输入时，读完就结束
+            print()
+            break
+        if not sys.stdin.isatty():
+            print(question)  # 用管道输入时，把输入也打印出来，输出才看得懂
+        if question == "/exit":
+            break
+        if question == "/new":
+            conv.reset()
+            print("（已开始新对话）")
+            continue
+        if not question:
+            continue
+        print("助手：", end="", flush=True)
+        for kind, payload in conv.stream(question):
+            if kind == "rewrite":
+                print(f"（按“{payload}”检索）", end="", flush=True)
+            elif kind == "text":
+                print(payload, end="", flush=True)
+            else:
+                print()
+                if payload.cited:
+                    print("依据：" + "；".join(cv.cite_lines(payload)))
+                if payload.note:
+                    print(payload.note)
+
+
+def web():
+    import gradio as gr
+
+    from modules import conversation as cv
+
+    if not (retriever := open_retriever()):
+        return
+    retriever.rerank("预热", ["劳动法第一条"])  # 先把重排模型加载好，第一个问题不用多等
+
+    def respond(message, history, conv):
+        """边生成边显示；生成完核对引用，把回答换成编号已换成法规名的版本，再列出依据。"""
+        conv = conv or cv.Conversation(retriever)
+        history = history + [{"role": "user", "content": message}, {"role": "assistant", "content": ""}]
+        prefix = ""  # 追问改写过时，先说明按什么问题检索，用户能看出有没有理解错
+        for kind, payload in conv.stream(message):
+            if kind == "rewrite":
+                prefix = history[-1]["content"] = f"（按“{payload}”检索）\n\n"
+            elif kind == "text":
+                history[-1]["content"] += payload
+            else:
+                basis = "\n".join(f"- {line}" for line in cv.cite_lines(payload))
+                history[-1]["content"] = prefix + payload.shown() + (f"\n\n**依据**\n{basis}" if basis else "")
+            yield "", history, conv
+
+    with gr.Blocks(title="劳动法问答助手") as demo:
+        gr.Markdown("## 劳动法问答助手\n只依据 19 份劳动法规的原文回答，每句话标出依据；资料里没有的，会说没有找到依据。"
+                    "仅供学习，不构成法律意见。")
+        chatbot = gr.Chatbot(height=520, show_label=False)
+        # 每个浏览器会话一个 Conversation，历史互不相通。初始值是 None，第一次提问时再建：
+        # Gradio 会给每个新会话深拷贝一份初始值，而检索器拷贝不了（练习 1）
+        state = gr.State(None)
+        box = gr.Textbox(placeholder="输入问题，回车发送", show_label=False)
+        new = gr.Button("开始新对话")
+        box.submit(respond, [box, chatbot, state], [box, chatbot, state])
+        new.click(lambda: ([], None), None, [chatbot, state])
+    demo.queue(default_concurrency_limit=1)  # 一次只回答一个问题，其余的排队；这是 Gradio 的默认值，写出来是为了醒目
+    demo.launch(server_name=config.WEB_HOST, server_port=config.WEB_PORT)
+
+
 def closed_book():
     from modules import llm  # 只有这个命令要连模型服务
 
@@ -243,11 +333,11 @@ def closed_book():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="劳动法问答助手")
     parser.add_argument("command", choices=["fetch", "survey", "closed-book", "build-data", "build-index", "search", "ask",
-                                            "evaluate"])
+                                            "evaluate", "chat", "web"])
     parser.add_argument("question", nargs="?", help="search、ask 的问题；search 不给问题时检索 5 个典型请求")
     parser.add_argument("--rebuild", action="store_true", help="build-index 时删掉旧索引，全部重建")
     args = parser.parse_args()
     commands = {"fetch": fetch, "survey": survey, "closed-book": closed_book, "build-data": build_data,
                 "build-index": lambda: build_index(args.rebuild), "search": lambda: search(args.question),
-                "ask": lambda: ask(args.question), "evaluate": evaluate}
+                "ask": lambda: ask(args.question), "evaluate": evaluate, "chat": chat, "web": web}
     commands[args.command]()
