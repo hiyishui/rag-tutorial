@@ -16,6 +16,7 @@ SOURCES = DATA / "sources.json"  # 19 份文件的名称、效力级别、日期
 TYPICAL = DATA / "typical_requests.json"  # 项目各节反复用来展示效果的 5 个典型请求
 RAW = DATA / "raw"  # 下载的原始页面，不提交
 LAWS = DATA / "laws.jsonl"  # 解析后的条文，一行一条记录，提交到仓库
+INDEX_DB = DATA / "laws.db"  # Milvus Lite 数据库（一个文件夹），build-index 生成，不提交
 
 load_dotenv(PROJECT / ".env")
 OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "http://localhost:11434/v1")
@@ -23,6 +24,10 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "ollama")
 MODEL_NAME = os.getenv("MODEL_NAME", "qwen3:8b")
 REASONING_EFFORT = os.getenv("REASONING_EFFORT", "none")  # none 关闭 qwen3 的思考；服务不支持这个参数时在 .env 里留空
 SEED = 42
+# 嵌入模型：默认和生成模型用同一个服务（本机 Ollama 的 bge-m3）；用别的服务时在 .env 里单独写
+EMBEDDING_BASE_URL = os.getenv("EMBEDDING_BASE_URL") or OPENAI_BASE_URL
+EMBEDDING_API_KEY = os.getenv("EMBEDDING_API_KEY") or OPENAI_API_KEY
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "bge-m3")
 
 USER_AGENT = "rag-tutorial/0.1 (+https://github.com/hiyishui/rag-tutorial)"
 FETCH_INTERVAL = 1.0  # 两次请求之间至少间隔的秒数

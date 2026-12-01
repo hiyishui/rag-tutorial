@@ -4,6 +4,7 @@
   survey       概览语料：每份文件的正文容器、条数、条号写法、章节层级和字数（第八章第一节）
   closed-book  不检索，直接把 5 个典型请求交给模型（第八章第一节）
   build-data   把页面按条解析成记录，检查通过后写入 data/project/laws.jsonl（第八章第二节）
+  build-index  把 laws.jsonl 写进 Milvus Lite，建向量和 BM25 两路索引；只更新变了的记录，--rebuild 全部重建（第八章第三节）
 """
 
 import argparse
@@ -113,6 +114,39 @@ def build_data():
           f"用时 {time.perf_counter() - start:.1f} 秒")
 
 
+def build_index(rebuild):
+    from modules import index_construction as ic
+
+    records = ic.load_records()
+    client = ic.open_client()
+    print(f"== 1. 同步索引（{'全部重建' if rebuild else '只更新变了的记录'}）==")
+    stats = ic.sync(client, records, rebuild)
+    for key, name in (("added", "新增"), ("updated", "修改"), ("removed", "删除")):
+        ids = stats[key]
+        print(f"  {name} {len(ids)} 条" + (f"：{'、'.join(ids[:3])}{' 等' if len(ids) > 3 else ''}" if ids else ""))
+    print(f"  算向量 {len(stats['added']) + len(stats['updated'])} 条，用时 {stats['embed_s']:.1f} 秒；"
+          f"写入用时 {stats['write_s']:.1f} 秒")
+
+    print("\n== 2. 检查 ==")
+    ids = ic.indexed(client)
+    same = set(ids) == {r["id"] for r in records}
+    print(f"  索引里 {len(ids)} 条，laws.jsonl 里 {len(records)} 条，id 完全一致：{'是' if same else '否'}")
+    longest = max(records, key=lambda r: len(ic.search_text(r)))
+    tokens = ic.count_tokens(ic.search_text(longest))
+    print(f"  最长的检索文字是{longest['id']}，{len(ic.search_text(longest))} 字、{tokens} 个 token"
+          f"（本机 Ollama 的 bge-m3 一次最多处理 2048 个，超出部分会被截掉）")
+    start = time.perf_counter()
+    failed = ic.self_check(client, records)
+    for field, name in (("dense", "向量这一路"), ("sparse", "BM25 这一路")):
+        print(f"  用自己去查，{name}第一名是自己：{len(records) - len(failed[field])}/{len(records)}"
+              + "".join(f"；{a} → {b}" for a, b in failed[field][:5]))
+    print(f"  检查用时 {time.perf_counter() - start:.1f} 秒")
+
+    row = ic.to_row(next(r for r in records if r["id"] == "社会保险法第四十三条"))
+    print(f"\n== 3. 一条记录写进索引的样子：{row['id']}（另有 dense、sparse 两个向量字段）==")
+    print(json.dumps({**row, "fingerprint": row["fingerprint"][:16] + "…"}, ensure_ascii=False, indent=2))
+
+
 def closed_book():
     from modules import llm  # 只有这个命令要连模型服务
 
@@ -123,7 +157,10 @@ def closed_book():
 
 
 if __name__ == "__main__":
-    commands = {"fetch": fetch, "survey": survey, "closed-book": closed_book, "build-data": build_data}
     parser = argparse.ArgumentParser(description="劳动法问答助手")
-    parser.add_argument("command", choices=commands)
-    commands[parser.parse_args().command]()
+    parser.add_argument("command", choices=["fetch", "survey", "closed-book", "build-data", "build-index"])
+    parser.add_argument("--rebuild", action="store_true", help="build-index 时删掉旧索引，全部重建")
+    args = parser.parse_args()
+    commands = {"fetch": fetch, "survey": survey, "closed-book": closed_book, "build-data": build_data,
+                "build-index": lambda: build_index(args.rebuild)}
+    commands[args.command]()

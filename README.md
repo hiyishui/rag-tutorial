@@ -92,7 +92,7 @@
 
 - [x] [第一节 项目背景与架构](./docs/chapter8/20_project_architecture.md)（项目型 · 全部模块）
 - [x] [第二节 数据准备：法规获取、按条解析与时效标注](./docs/chapter8/21_project_data.md)（项目型 · 数据准备）
-- [ ] 第三节 索引构建：向量与 BM25 双路索引 · `docs/chapter8/22_project_index.md`（项目型 · 索引构建）
+- [x] [第三节 索引构建：向量与 BM25 双路索引](./docs/chapter8/22_project_index.md)（项目型 · 索引构建）
 - [ ] 第四节 检索：条号直达、混合检索与重排 · `docs/chapter8/23_project_retrieval.md`（项目型 · 检索）
 - [ ] 第五节 生成：带法条引用的回答与拒答 · `docs/chapter8/24_project_generation.md`（项目型 · 生成）
 - [ ] 第六节 评估：评测集、指标与基线对比 · `docs/chapter8/25_project_evaluation.md`（项目型 · 评估）
@@ -249,6 +249,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 第七章第二节：另加 `networkx==3.7` 写进 `pyproject.toml`（此前已作为 ragas 和 torch 的依赖安装，版本不变）；代码在 `code/C7/`；实体抽取、社区摘要、map 和 reduce 都用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考），Louvain 用 `seed=42`；实体和社区摘要存在 `data/C7/entities.json`、`data/C7/community_summaries.json`，四种做法的对比和练习 3 的结果缓存在 `data/C7/cache/`（不提交）；对比重跑一次结果相同，社区摘要重写一次有 3/20 段不同
 - 第八章第一节：综合项目在 `code/project/` 用 `uv init --bare --no-workspace --python 3.12` 单独建环境，依赖 `openai==3.60.0`、`python-dotenv==1.2.4`、`beautifulsoup4==4.15.0`（与根目录版本相同）；2026-12-01 下载 19 个页面用时约 25 秒，三个站点的 robots.txt 都允许访问这些页面；闭卷回答用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考），5 个请求共约 78 秒
 - 第八章第二节：综合项目新增依赖 `pypdf==7.2.0`（与根目录版本相同）；第 10 份的来源改为司法部国家行政法规库的 PDF（robots.txt 返回 404，按 RFC 9309 视为不限制），2026-12-01 下载用时 1.8 秒；`build-data` 解析 20 个页面用时 0.3 秒，得到 807 条记录，六项检查全部通过
+- 第八章第三节：综合项目新增 `pymilvus==3.0.3`、`milvus-lite==3.2.2`、`jieba==0.42.1`（与根目录版本相同）；嵌入模型 `bge-m3`，807 条算向量约 16 秒，最长一条检索文字 490 个 token；Milvus Lite 3.2.2 的 BM25 统计量不覆盖整个集合（建库后再 upsert 或 insert 的记录另算一套，分数会失真，手算核对一致），所以增量更新时只重算变了的向量、整体重写集合；数据库 `data/project/laws.db` 运行时生成，不提交
 
 ## 参考资料
 

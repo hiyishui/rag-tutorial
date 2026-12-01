@@ -70,6 +70,7 @@
 | `data/project/typical_requests.json` | 项目各节用来展示效果的 5 个典型请求，每个附难点、依据条文，请求 5 还附要避开的已废止条款 | 本教程编写；依据条文核对自下载的官方页面 | 2026-12-01 | 第八章第一节起 |
 | `data/project/raw/` | 下载的 20 个原始页面，文件名是“序号_第几个页面.html”，第 10 份是 `10_0.pdf` | 上表的来源页面 | 2026-12-01 | 不提交，`main.py fetch` 重新生成 |
 | `data/project/laws.jsonl` | 807 条记录，一行一条 JSON：条文 800 条、附录附件 6 条、整篇的决定 1 条；字段见第八章第二节 | 由 `main.py build-data` 从 `raw/` 中的页面解析生成，未经人工修改 | 2026-12-01 | 第八章第二节起，后面各节都读它 |
+| `data/project/laws.db/` | Milvus Lite 数据库（一个文件夹）：807 条记录的检索文字、bge-m3 向量、BM25 稀疏向量和过滤字段 | 由 `main.py build-index` 从 `laws.jsonl` 生成 | 2026-12-01 | 第八章第三节起；不提交，`build-index --rebuild` 重建 |
 
 ## 各节示例数据
 
