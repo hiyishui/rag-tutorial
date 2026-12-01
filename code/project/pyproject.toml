@@ -1,0 +1,10 @@
+[project]
+name = "labor-law-assistant"
+version = "0.1.0"
+description = "劳动法问答助手：《RAG 从入门到进阶》的综合项目"
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4==4.15.0",
+    "openai==3.60.0",
+    "python-dotenv==1.2.4",
+]

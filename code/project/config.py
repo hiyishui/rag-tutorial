@@ -1,0 +1,27 @@
+"""劳动法问答助手的集中配置：路径、模型服务、下载参数。
+
+模型服务的地址、密钥和模型名从 code/project/.env 读取（由 .env.example 复制得到），没有 .env 时用下面的默认值；
+其余参数直接在这里改。
+"""
+
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+PROJECT = Path(__file__).resolve().parent  # code/project/
+ROOT = PROJECT.parents[1]  # 仓库根目录
+DATA = ROOT / "data" / "project"
+SOURCES = DATA / "sources.json"  # 19 份文件的名称、效力级别、日期和来源页面
+TYPICAL = DATA / "typical_requests.json"  # 项目各节反复用来展示效果的 5 个典型请求
+RAW = DATA / "raw"  # 下载的原始页面，不提交
+
+load_dotenv(PROJECT / ".env")
+OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "http://localhost:11434/v1")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "ollama")
+MODEL_NAME = os.getenv("MODEL_NAME", "qwen3:8b")
+REASONING_EFFORT = os.getenv("REASONING_EFFORT", "none")  # none 关闭 qwen3 的思考；服务不支持这个参数时在 .env 里留空
+SEED = 42
+
+USER_AGENT = "rag-tutorial/0.1 (+https://github.com/hiyishui/rag-tutorial)"
+FETCH_INTERVAL = 1.0  # 两次请求之间至少间隔的秒数

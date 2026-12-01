@@ -27,7 +27,7 @@
   - [第一节 Agentic RAG：让模型自己决定怎么检索](chapter7/18_agentic_rag.md)
   - [第二节 GraphRAG：用图结构增强检索](chapter7/19_graph_rag.md)
 - 第八章 项目实战：劳动法问答助手
-  - 第一节 项目背景与架构
+  - [第一节 项目背景与架构](chapter8/20_project_architecture.md)
   - 第二节 数据准备：法规获取、按条解析与时效标注
   - 第三节 索引构建：向量与 BM25 双路索引
   - 第四节 检索：条号直达、混合检索与重排

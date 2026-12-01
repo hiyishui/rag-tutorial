@@ -90,7 +90,7 @@
 
 **第八章 劳动法问答助手**
 
-- [ ] 第一节 项目背景与架构 · `docs/chapter8/20_project_architecture.md`（项目型 · 全部模块）
+- [x] [第一节 项目背景与架构](./docs/chapter8/20_project_architecture.md)（项目型 · 全部模块）
 - [ ] 第二节 数据准备：法规获取、按条解析与时效标注 · `docs/chapter8/21_project_data.md`（项目型 · 数据准备）
 - [ ] 第三节 索引构建：向量与 BM25 双路索引 · `docs/chapter8/22_project_index.md`（项目型 · 索引构建）
 - [ ] 第四节 检索：条号直达、混合检索与重排 · `docs/chapter8/23_project_retrieval.md`（项目型 · 检索）
@@ -118,7 +118,7 @@
   3. 公司裁员，我在这里工作了 3 年 8 个月，能拿多少经济补偿？——要串起裁员条件、补偿情形和计算标准，再做一次计算。
   4. 公司让我签了“自愿放弃缴纳社保”的协议，这个协议有效吗？——依据是 2025 年 9 月 1 日起施行的劳动争议司法解释（二），在模型训练截止之后。
   5. 我退休后被原单位返聘，加班有加班费吗？——依据是 2026 年 7 月 1 日起施行的《超龄劳动者基本权益保障暂行规定》，要再跳到《劳动法》第四十四条，还要避开已经废止的旧条款（司法解释（一）第三十二条第一款）。
-- **数据**：19 份劳动相关的法律、行政法规、司法解释和部门规章的官方文本，规划估算约 8.5 万字、约 800 条。依据《著作权法》第五条，法律、法规和司法解释等文件不适用著作权保护。数据从允许自动访问的中国人大网、中国政府网、最高人民法院网站获取，清洗后随仓库提供。详见 [data/README.md](./data/README.md)。
+- **数据**：19 份劳动相关的法律、行政法规、司法解释和部门规章的官方文本，规划估算约 8.5 万字、约 800 条；第八章第一节实测可获取 18 份，共 791 条、条文约 7.9 万字。依据《著作权法》第五条，法律、法规和司法解释等文件不适用著作权保护。数据从允许自动访问的中国人大网、中国政府网、最高人民法院网站获取，清洗后随仓库提供。详见 [data/README.md](./data/README.md)。
 
 ```mermaid
 flowchart LR
@@ -187,7 +187,7 @@ cp .env.example .env          # 改用云端服务时，再修改 .env 中的地
 - 第三章第一节另用一个 46 MB 的嵌入模型 all-minilm 作对照（`ollama pull all-minilm`），只在这一节用到，不需要时可以用 `ollama rm all-minilm` 删除。
 - 第二章第一节的 OCR 模型直接打包在 `rapidocr` 安装包里，`uv sync` 时一起安装；该节的示例脚本第一次运行时要访问 www.gov.cn 下载一个网页。
 - 重排模型 `BAAI/bge-reranker-v2-m3`（约 2.3 GB）在第四章第二节从 ModelScope 下载。下载速度因网络而异：规划时 ModelScope 很快、hf-mirror.com 很慢；写第四章第二节时正好相反。两处的模型文件完全相同（SHA256 一致），一处慢时可以换另一处，方法见第四章第二节第四部分。
-- 综合项目有自己独立的依赖，运行方法见 `code/project/README.md`（第八章第一节创建）。
+- 综合项目有自己独立的依赖（`code/project/` 里单独的 uv 环境），运行方法见 [code/project/README.md](./code/project/README.md)。
 
 关键依赖版本：写到对应小节时用 `uv add --bounds exact` 固定。规划阶段已安装并用小实验跑通的版本是：`openai==3.60.0`、`numpy==2.5.5`、`langchain==1.5.2`、`langchain-core==1.8.5`、`langchain-text-splitters==1.2.0`、`langchain-ollama==1.2.0`、`langchain-openai==1.8.5`、`langchain-milvus==0.4.0`、`pymilvus==3.0.3`、`milvus-lite==3.2.2`、`jieba==0.42.1`、`sentence-transformers==6.3.0`。`langgraph`、`bm25s`、`ragas` 等其余依赖到对应小节再验证。
 
@@ -247,6 +247,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 第六章第二节：另加 `ragas==0.4.4`（`instructor==1.18.0`、`datasets==5.2.0`、`langchain-community==0.4.2` 等作为依赖安装，`jiter` 由 0.19.0 换成 0.18.0，第五章的脚本复查运行正常）；评判模型 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考），调用结果用 `DiskCacheBackend` 缓存在 `data/C6/cache/ragas_llm/`（不提交）；首次批量评估 37 题三个指标本机 798 秒
 - 第七章第一节：不新增依赖；代码在 `code/C7/`；智能体用 LangChain 的 `create_agent`（`ChatOpenAI` 接 Ollama 的 `qwen3:8b`，`temperature=0`、`seed=42`），工作流用 LangGraph；四种做法的对比结果缓存在 `data/C7/cache/`（不提交）；打开思考的智能体两次运行写出的检索词不同，有资料外数字的题分别是 5 道和 4 道
 - 第七章第二节：另加 `networkx==3.7` 写进 `pyproject.toml`（此前已作为 ragas 和 torch 的依赖安装，版本不变）；代码在 `code/C7/`；实体抽取、社区摘要、map 和 reduce 都用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考），Louvain 用 `seed=42`；实体和社区摘要存在 `data/C7/entities.json`、`data/C7/community_summaries.json`，四种做法的对比和练习 3 的结果缓存在 `data/C7/cache/`（不提交）；对比重跑一次结果相同，社区摘要重写一次有 3/20 段不同
+- 第八章第一节：综合项目在 `code/project/` 用 `uv init --bare --no-workspace --python 3.12` 单独建环境，依赖 `openai==3.60.0`、`python-dotenv==1.2.4`、`beautifulsoup4==4.15.0`（与根目录版本相同）；2026-12-01 下载 19 个页面用时约 25 秒，三个站点的 robots.txt 都允许访问这些页面；闭卷回答用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考），5 个请求共约 78 秒
 
 ## 参考资料
 
