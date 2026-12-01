@@ -94,7 +94,7 @@
 - [x] [第二节 数据准备：法规获取、按条解析与时效标注](./docs/chapter8/21_project_data.md)（项目型 · 数据准备）
 - [x] [第三节 索引构建：向量与 BM25 双路索引](./docs/chapter8/22_project_index.md)（项目型 · 索引构建）
 - [x] [第四节 检索：条号直达、混合检索与重排](./docs/chapter8/23_project_retrieval.md)（项目型 · 检索）
-- [ ] 第五节 生成：带法条引用的回答与拒答 · `docs/chapter8/24_project_generation.md`（项目型 · 生成）
+- [x] [第五节 生成：带法条引用的回答与拒答](./docs/chapter8/24_project_generation.md)（项目型 · 生成）
 - [ ] 第六节 评估：评测集、指标与基线对比 · `docs/chapter8/25_project_evaluation.md`（项目型 · 评估）
 - [ ] 第七节 系统整合：命令行、Web 界面与多轮对话 · `docs/chapter8/26_project_app.md`（项目型 · 应用）
 
@@ -251,6 +251,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 第八章第二节：综合项目新增依赖 `pypdf==7.2.0`（与根目录版本相同）；第 10 份的来源改为司法部国家行政法规库的 PDF（robots.txt 返回 404，按 RFC 9309 视为不限制），2026-12-01 下载用时 1.8 秒；`build-data` 解析 20 个页面用时 0.3 秒，得到 807 条记录，六项检查全部通过
 - 第八章第三节：综合项目新增 `pymilvus==3.0.3`、`milvus-lite==3.2.2`、`jieba==0.42.1`（与根目录版本相同）；嵌入模型 `bge-m3`，807 条算向量约 16 秒，最长一条检索文字 490 个 token；Milvus Lite 3.2.2 的 BM25 统计量不覆盖整个集合（建库后再 upsert 或 insert 的记录另算一套，分数会失真，手算核对一致），所以增量更新时只重算变了的向量、整体重写集合；数据库 `data/project/laws.db` 运行时生成，不提交
 - 第八章第四节：综合项目新增 `sentence-transformers==6.3.0`、`modelscope==1.40.3`（`torch==2.15.0`、`transformers==5.24.1` 等作为依赖安装，与根目录相同）；重排模型 `BAAI/bge-reranker-v2-m3` 在 Apple 芯片的 GPU（MPS）上运行，20 条候选约 0.6 秒，每启动一次命令要重新加载模型（本机 6–25 秒）；典型请求的 12 条依据，前 5 条找到 6 条
+- 第八章第五节：综合项目没有新增依赖；生成用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考），本机 Ollama 的上下文窗口为默认的 4096；19 个问题平均每题约 3 秒（含检索），提示词 310–1140 个 token；同样的提示词和资料重跑，回答一字不差
 
 ## 参考资料
 

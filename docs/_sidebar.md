@@ -31,7 +31,7 @@
   - [第二节 数据准备：法规获取、按条解析与时效标注](chapter8/21_project_data.md)
   - [第三节 索引构建：向量与 BM25 双路索引](chapter8/22_project_index.md)
   - [第四节 检索：条号直达、混合检索与重排](chapter8/23_project_retrieval.md)
-  - 第五节 生成：带法条引用的回答与拒答
+  - [第五节 生成：带法条引用的回答与拒答](chapter8/24_project_generation.md)
   - 第六节 评估：评测集、指标与基线对比
   - 第七节 系统整合：命令行、Web 界面与多轮对话
 - 第九章 优化篇：让助手更准、更可靠

@@ -6,6 +6,7 @@
   build-data   把页面按条解析成记录，检查通过后写入 data/project/laws.jsonl（第八章第二节）
   build-index  把 laws.jsonl 写进 Milvus Lite，建向量和 BM25 两路索引；只更新变了的记录，--rebuild 全部重建（第八章第三节）
   search       检索一个问题，列出前 5 条；不给问题时检索 5 个典型请求，标出依据（第八章第四节）
+  ask          回答一个问题：检索，再让模型依据检索到的条文作答，边生成边输出，最后核对引用（第八章第五节）
 """
 
 import argparse
@@ -178,6 +179,38 @@ def search(question):
         print(f"\n{len(items)} 个典型请求的 {sum(len(b) for _, b, _ in items)} 条依据，进了前 5 条的有 {found} 条")
 
 
+def ask(question):
+    if not question:
+        print('请给出问题，如：uv run python main.py ask "试用期公司可以随便辞退我吗？"')
+        return
+    from modules import generation as gen
+    from modules import retrieval as rt
+
+    retriever = rt.Retriever()
+    if stale := retriever.stale():
+        print(f"索引和 laws.jsonl 有 {len(stale)} 条对不上（如 {stale[0]}），请先运行 uv run python main.py build-index")
+        return
+    start = time.perf_counter()
+    retrieval = retriever.retrieve(question)
+    print(f"== {question}（{retrieval['route']}，检索用时 {time.perf_counter() - start:.1f} 秒）==")
+    if reply := gen.direct_reply(question, retrieval, retriever.records):
+        print(reply)
+        return
+    context, used = gen.build_context([retriever.records[i] for i, _ in retrieval["hits"]])
+    start, pieces = time.perf_counter(), []
+    for piece in gen.generate(question, context, stream=True):  # 边生成边输出
+        print(piece, end="", flush=True)
+        pieces.append(piece)
+    answer = "".join(pieces)
+    cited, invalid, refused = gen.check(answer, used)
+    print(f"\n\n（生成用时 {time.perf_counter() - start:.1f} 秒；资料 {len(used)} 条，"
+          + ("拒答）" if refused else f"引用了其中 {len(cited)} 条）"))
+    for n in cited:
+        print(f"  [{n}] " + (f"超出资料范围（资料共 {len(used)} 条）" if n in invalid else gen.cite_name(used[n - 1])))
+    if note := gen.lookup_note(retrieval, used, refused):
+        print(note)
+
+
 def closed_book():
     from modules import llm  # 只有这个命令要连模型服务
 
@@ -189,10 +222,11 @@ def closed_book():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="劳动法问答助手")
-    parser.add_argument("command", choices=["fetch", "survey", "closed-book", "build-data", "build-index", "search"])
-    parser.add_argument("question", nargs="?", help="search 时要检索的问题；不给时检索 5 个典型请求")
+    parser.add_argument("command", choices=["fetch", "survey", "closed-book", "build-data", "build-index", "search", "ask"])
+    parser.add_argument("question", nargs="?", help="search、ask 的问题；search 不给问题时检索 5 个典型请求")
     parser.add_argument("--rebuild", action="store_true", help="build-index 时删掉旧索引，全部重建")
     args = parser.parse_args()
     commands = {"fetch": fetch, "survey": survey, "closed-book": closed_book, "build-data": build_data,
-                "build-index": lambda: build_index(args.rebuild), "search": lambda: search(args.question)}
+                "build-index": lambda: build_index(args.rebuild), "search": lambda: search(args.question),
+                "ask": lambda: ask(args.question)}
     commands[args.command]()

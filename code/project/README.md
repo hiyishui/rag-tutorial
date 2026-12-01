@@ -24,6 +24,7 @@ uv run python main.py build-data   # 按条解析全部页面，检查通过后�
 uv run python main.py build-index  # 把 laws.jsonl 写进 Milvus Lite，建向量和 BM25 两路索引（第一次约 25 秒）
 uv run python main.py search "劳动合同法第三十九条是怎么规定的？"  # 检索一个问题，列出前 5 条
 uv run python main.py search       # 不给问题时，检索 5 个典型请求，标出依据
+uv run python main.py ask "试用期公司可以随便辞退我吗？"  # 回答一个问题，边生成边输出，最后列出引用的法条
 ```
 
 `build-data` 读的是 `raw/` 里缓存的页面，要先运行 `fetch`。解析好的 `laws.jsonl` 已随仓库提交，后面各节直接读它，不下载也能运行。
@@ -32,7 +33,9 @@ uv run python main.py search       # 不给问题时，检索 5 个典型请求�
 
 `search` 要先建好索引；第一次重排时从 ModelScope 下载重排模型 `BAAI/bge-reranker-v2-m3`（约 2.3 GB），之后每启动一次命令都要加载它，要几秒到半分钟。
 
-后面各节会陆续加上建库、问答、评估和 Web 界面等命令。
+`ask` 在 `search` 的基础上再调用生成模型（`.env` 里的 `MODEL_NAME`，默认 `qwen3:8b`）。写错条号、只写条号不写法规名这几种情况由程序直接回答，不调用模型。
+
+后面各节会陆续加上评估、Web 界面等命令。
 
 ## 目录
 
@@ -45,6 +48,7 @@ code/project/
 │   ├── law_parser.py            # 数据准备（续）：按条解析、合并修正、标注废止、检查（第八章第二节）
 │   ├── index_construction.py    # 索引构建：检索文字、向量、BM25、增量更新、自查（第八章第三节）
 │   ├── retrieval.py             # 检索：条号直达、混合检索、重排（第八章第四节）
+│   ├── generation.py            # 生成：组织资料、带法条引用的回答、核对引用、拒答（第八章第五节）
 │   └── llm.py                   # 调用生成模型
 ├── experiments/                 # 支撑设计决定的对照实验，不属于助手本身
 ├── exercises/                   # 各节练习的参考答案
