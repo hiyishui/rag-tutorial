@@ -102,7 +102,7 @@
 
 **第九章 让助手更准、更可靠**
 
-- [ ] 第一节 查询理解优化：口语改写与问题分解 · `docs/chapter9/27_opt_query.md`（项目型 · 查询理解）
+- [x] [第一节 查询理解优化：口语改写与问题分解](./docs/chapter9/27_opt_query.md)（项目型 · 查询理解）
 - [ ] 第二节 索引优化：上下文增强与父子块 · `docs/chapter9/28_opt_index.md`（项目型 · 索引增强）
 - [ ] 第三节 Agentic RAG：多跳推理、时效判断与计算工具 · `docs/chapter9/29_opt_agent.md`（项目型 · 智能体）
 - [ ] 第四节 GraphRAG：法条引用与废止关系图谱 · `docs/chapter9/30_opt_graph.md`（项目型 · 图谱）
@@ -254,6 +254,7 @@ python3 -m http.server 3000 -d docs   # 以 docs/ 为根目录启动本地静态
 - 第八章第五节：综合项目没有新增依赖；生成用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考），本机 Ollama 的上下文窗口为默认的 4096；19 个问题平均每题约 3 秒（含检索），提示词 310–1140 个 token；同样的提示词和资料重跑，回答几乎总是一字不差（第八章第六节前后跑了五遍评测集，有一遍 1 个回答多了一个空格）
 - 第八章第六节：综合项目没有新增依赖；评测集 50 题，`main.py evaluate` 每题约 4 秒；`25_generation.py` 第一次运行约 41 分钟，其中整部法律用 Ollama 的 `/api/chat` 把窗口调到 16384，模型占用从 5.1 GB 涨到 7.0 GB；`25_faithfulness.py` 约 25 分钟，评判的窗口为 8192；取 10 条时有一题陷入重复，`generate` 因此加了 `max_tokens=2048`；本机开着系统代理，运行前要设 `NO_PROXY=localhost,127.0.0.1`；练习 3 在根目录环境用 `ragas==0.4.4`，输出上限调到 2048，约 7 分钟
 - 第八章第七节：综合项目新增 `gradio==6.32.0`（`gradio-client==2.7.2`、`fastapi==0.165.0`、`uvicorn==0.55.0`、`httpx==0.29.0` 等作为依赖安装）；追问改写和生成用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考，改写的输出上限 200 个 token）；多轮评测 6 段对话、12 个追问，`26_dialogues.py` 第一次运行约 5 分钟；网页用 `gradio_client` 测试，流式显示的时间每次运行略有不同；截图用 Playwright 在临时环境里驱动本机的 Chrome，不属于项目依赖
+- 第九章第一节：综合项目没有新增依赖；改写、HyDE、分解和“模型写的用语”都用 `qwen3:8b`（`temperature=0`、`seed=42`，关闭思考，输出上限 300 个 token），平均每题 0.6、1.4、0.7 秒，结果缓存在 `data/project/cache/27_transforms.json`；对照表 `data/project/glossary.json` 由作者编写（15 个法律用语、22 种口语说法），写好后在第六章评测集的 36 题上检验，没有再改；`config.QUERY_MODE` 默认 `"none"`，第八章各节的输出都是这样得到的
 
 ## 参考资料
 

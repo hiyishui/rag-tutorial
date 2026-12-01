@@ -156,9 +156,7 @@ def build_index(rebuild):
 def search(question):
     from modules import retrieval as rt
 
-    retriever = rt.Retriever()
-    if stale := retriever.stale():
-        print(f"索引和 laws.jsonl 有 {len(stale)} 条对不上（如 {stale[0]}），请先运行 uv run python main.py build-index")
+    if not (retriever := open_retriever()):
         return
     if question:
         items = [(question, [], [])]
@@ -172,6 +170,8 @@ def search(question):
         found += sum(i in basis for i, _ in result["hits"])
         laws = f"，点名：{'、'.join(result['laws'])}" if result["laws"] else ""
         print(f"\n== {q}（{result['route']}{laws}；{time.perf_counter() - start:.1f} 秒）==")
+        if result.get("query", q) != q:
+            print(f"  按“{result['query']}”检索")
         if not result["hits"]:
             print("  没有找到")
         for i, score in result["hits"]:
@@ -188,15 +188,14 @@ def ask(question):
         print('请给出问题，如：uv run python main.py ask "试用期公司可以随便辞退我吗？"')
         return
     from modules import generation as gen
-    from modules import retrieval as rt
 
-    retriever = rt.Retriever()
-    if stale := retriever.stale():
-        print(f"索引和 laws.jsonl 有 {len(stale)} 条对不上（如 {stale[0]}），请先运行 uv run python main.py build-index")
+    if not (retriever := open_retriever()):
         return
     start = time.perf_counter()
     retrieval = retriever.retrieve(question)
     print(f"== {question}（{retrieval['route']}，检索用时 {time.perf_counter() - start:.1f} 秒）==")
+    if retrieval.get("query", question) != question:
+        print(f"按“{retrieval['query']}”检索")
     if reply := gen.direct_reply(question, retrieval, retriever.records):
         print(reply)
         return
@@ -217,12 +216,9 @@ def ask(question):
 
 def evaluate():
     from modules import evaluation as ev
-    from modules import retrieval as rt
 
     items = ev.load_eval_set()
-    retriever = rt.Retriever()
-    if stale := retriever.stale():
-        print(f"索引和 laws.jsonl 有 {len(stale)} 条对不上（如 {stale[0]}），请先运行 uv run python main.py build-index")
+    if not (retriever := open_retriever()):
         return
     problems = ev.check_eval_set(items, retriever.records)
     print(f"评测集 {len(items)} 题，标注检查" + ("通过" if not problems else "发现问题：\n  " + "\n  ".join(problems)))
@@ -235,14 +231,16 @@ def evaluate():
 
 
 def open_retriever():
-    """打开检索器；索引和 laws.jsonl 对不上时提示先建索引，返回 None。"""
+    """打开检索器；索引和 laws.jsonl 对不上时提示先建索引，返回 None。
+    config.QUERY_MODE 不是 "none" 时，外面再包一层查询理解，检索之前先变换问题（第九章第一节）。"""
+    from modules import query as qu
     from modules import retrieval as rt
 
     retriever = rt.Retriever()
     if stale := retriever.stale():
         print(f"索引和 laws.jsonl 有 {len(stale)} 条对不上（如 {stale[0]}），请先运行 uv run python main.py build-index")
         return None
-    return retriever
+    return retriever if config.QUERY_MODE == "none" else qu.QueryRetriever(retriever, config.QUERY_MODE)
 
 
 def chat():

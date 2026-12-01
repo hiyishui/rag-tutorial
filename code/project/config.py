@@ -20,6 +20,7 @@ INDEX_DB = DATA / "laws.db"  # Milvus Lite 数据库（一个文件夹），buil
 EVAL_SET = DATA / "eval_set.json"  # 评测集：50 题，每题标题型、依据条文、关键点和参考答案（第八章第六节）
 CACHE = DATA / "cache"  # 评估时生成的回答和评判结果，再次运行时直接读取，不提交
 DIALOGUES = DATA / "dialogues.json"  # 多轮对话评测：6 段对话、12 个追问（第八章第七节）
+GLOSSARY = DATA / "glossary.json"  # 口语说法和法律用语的对照表（第九章第一节）
 
 load_dotenv(PROJECT / ".env")
 OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "http://localhost:11434/v1")
@@ -34,6 +35,10 @@ EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "bge-m3")
 
 USER_AGENT = "rag-tutorial/0.1 (+https://github.com/hiyishui/rag-tutorial)"
 FETCH_INTERVAL = 1.0  # 两次请求之间至少间隔的秒数
+
+# 查询理解（第九章第一节）："none" 不变换，第八章各节都是这样；"glossary" 查对照表，在问题后面补上法律用语；
+# 还可以是 "rewrite"、"hyde"、"decompose"（模型改写、HyDE、分解，第九章第一节的实验里都没有带来收益）
+QUERY_MODE = "none"
 
 # 网页界面（第八章第七节）：默认只有本机能打开；改成 0.0.0.0，局域网里的其他设备也能打开，但界面没有登录，谁都能用
 WEB_HOST = "127.0.0.1"
