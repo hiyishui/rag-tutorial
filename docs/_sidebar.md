@@ -24,7 +24,7 @@
   - [第一节 RAG 评估：评测集与指标](chapter6/16_evaluation.md)
   - [第二节 RAGAS 自动化评估上手](chapter6/17_ragas.md)
 - 第七章 进阶范式
-  - 第一节 Agentic RAG：让模型自己决定怎么检索
+  - [第一节 Agentic RAG：让模型自己决定怎么检索](chapter7/18_agentic_rag.md)
   - 第二节 GraphRAG：用图结构增强检索
 - 第八章 项目实战：劳动法问答助手
   - 第一节 项目背景与架构
