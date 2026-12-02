@@ -1,5 +1,5 @@
 <!-- 未完成的小节只写标题；写完一节后改成链接，例如 [第一节 RAG 是什么](chapter1/01_what_is_rag.md) -->
-- [首页](/)
+- [首页](README.md)
 - 第一章 初识 RAG
   - [第一节 RAG 是什么：让模型先查资料再回答](chapter1/01_what_is_rag.md)
   - [第二节 环境准备与手写最小 RAG](chapter1/02_minimal_rag.md)
